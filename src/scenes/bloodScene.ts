@@ -6,7 +6,7 @@
 // skill ที่ใช้: threejs-fundamentals, threejs-performance
 import {
   WebGLRenderer, Scene, PerspectiveCamera, LatheGeometry, Vector2, Vector3, InstancedMesh, MeshPhysicalMaterial,
-  Object3D, Color, HemisphereLight, DirectionalLight, PointLight, TorusGeometry, SphereGeometry,
+  ShaderMaterial, Object3D, Color, HemisphereLight, DirectionalLight, PointLight, TorusGeometry, SphereGeometry,
   PMREMGenerator, Fog, Mesh, DoubleSide, MeshBasicMaterial, CustomBlending, AddEquation, OneFactor, ZeroFactor, BufferGeometry, BufferAttribute, MeshStandardMaterial, ACESFilmicToneMapping, SRGBColorSpace, MathUtils,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -152,6 +152,31 @@ export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boole
     tg: { mesh: tg, ps: spawn(nT, () => rnd(0.85, 1.05), 0.7), mat: tgMat },
   };
   ldlBand.visible = false; // ไม่แสดงแถบโปรตีนรอบ LDL (28 ธ.ค.)
+  // ----- น้ำมันเบต้าออยล์ (28 ธ.ค.) -----
+  // เดิมเป็นภาพสายน้ำมันวางทับฉาก เจ้าของงาน: "ดูไม่เข้ากันเลย" → เป็นหยดน้ำมันสีทองใสลอยไปกับเลือดในฉากเดียวกัน
+  // แสง หมอก ความลึกเดียวกับเม็ดเลือด ลอดหน้า-หลังเม็ดเลือดได้ · หยดเล็กเป็นส่วนใหญ่ มีหยดใหญ่ปนบ้าง เกาะกลุ่มตามแนวคลื่นกลางท่อ
+  // ไหลเข้ามาจากซ้ายตามหัวน้ำมัน (clearX) แล้วไหลต่อเนื่องไปเรื่อยๆ
+  const nO = mobile ? (lite ? 30 : 44) : 84;
+  // หยดน้ำมันใสแบบแก้ว: กลางใสเห็นเลือดข้างหลัง ขอบสีทองสว่าง (fresnel) จุดสะท้อนแสงขาว + แสงหักเหสว่างด้านล่าง
+  // ให้อ่านออกว่าเป็น "น้ำมัน" ไม่ใช่เม็ดไขมันทึบแบบ LDL (สีส้มทึบ)
+  const oilMat = new ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main(){ vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.);
+        vN = normalize(normalMatrix * mat3(instanceMatrix) * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vV;
+      void main(){ vec3 n = normalize(vN), v = normalize(vV);
+        float f = 1. - max(dot(n, v), 0.), rim = pow(f, 2.2);
+        float sp = pow(max(dot(n, normalize(vec3(-.35, .55, .75) + v)), 0.), 70.) * 1.6;
+        float ca = pow(max(dot(n, normalize(vec3(.35, -.55, .75))), 0.), 5.) * (1. - rim);
+        vec3 col = mix(vec3(1., .74, .12), vec3(1., .93, .45), rim);
+        col = mix(col, vec3(1., .95, .6), ca * .6); col = mix(col, vec3(1.), min(sp, 1.));
+        float a = .16 + .7 * rim + ca * .45 + sp;
+        gl_FragColor = vec4(col, min(a, .95)); }`,
+  });
+  const oil = new InstancedMesh(new SphereGeometry(1, mobile ? 18 : 28, mobile ? 12 : 20), oilMat, nO); oil.frustumCulled = false; scene.add(oil);
+  oil.renderOrder = 1;
+  const oilPs = Array.from({ length: nO }, (_, i) => ({ x: rnd(-1, 1), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, z: rnd(-3, 3.2), s: i % 6 === 0 ? rnd(0.7, 1) : rnd(0.2, 0.5), v: rnd(0.9, 1.1), ph: rnd(0, 6.3), k: 0 }));
   // x, y ของอนุภาคเก็บเป็นสัดส่วน -1..1 แล้วค่อยแปลงเป็นหน่วยโลกตามขนาดจอ (ปรับขนาดจอแล้วไม่ต้องสุ่มใหม่)
   for (const g of Object.values(groups)) g.ps.forEach((p) => (p.x = rnd(-1, 1)));
 
@@ -188,8 +213,8 @@ export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boole
     mode = m;
     for (const k of Object.keys(target) as (keyof typeof target)[]) target[k] = m === 'none' ? 1 : k === m ? 1.6 : 0.3;
     // LDL: ครึ่งหนึ่งไปเกาะผนังด้านบน (กระจายตามแนวยาวบนจอ)
-    // เรื่องเล่าสินค้า: เกาะผนังแค่ 1 ใน 3 (เดิม 2 ใน 3) ให้มี LDL ลอยในเลือดมากพอจะเห็นว่าค่อยๆ น้อยลง
-    const pl = m === 'ldl' ? plaqueSpots(nL, sites(), rnd).map((q, i) => (story && i % 3 === 1 ? null : q)) : [];
+    // เรื่องเล่าสินค้า: ไม่มี LDL ไปเกาะผนัง (28 ธ.ค. เจ้าของงานเลือกเอาคราบที่ผนังออกทั้งหมด) ทุกตัวลอยในเลือด
+    const pl = m === 'ldl' ? plaqueSpots(nL, sites(), rnd).map((q, i) => (story ? null : q)) : [];
     groups.ldl.ps.forEach((p, i) => { const q = pl[i]; if (q) { p.stick = -q.delay; p.tx = q.tx; p.ty = q.ty; p.tz = q.tz; } else p.stick = undefined; });
     if (still) draw(0);
   };
@@ -346,6 +371,26 @@ export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boole
     G.mesh.instanceMatrix.needsUpdate = true;
     if ('band' in G && G.band) G.band.instanceMatrix.needsUpdate = true;
   }
+  function placeOil(dt: number) {
+    const sp = span();
+    for (let i = 0; i < oilPs.length; i++) {
+      const p = oilPs[i];
+      p.x += (p.v * 0.17 * (1 + boost * 2.2) * dt * 4) / sp;
+      if (p.x > 1) p.x -= 2;
+      // แนวกลางของกลุ่มน้ำมันส่ายเป็นคลื่นช้าๆ · แต่ละหยดลอยขึ้นลงเบาๆ ของตัวเอง
+      const yc = 0.3 * Math.sin(p.x * 2.3 - t * 0.45) + 0.1 * Math.sin(p.x * 5.2 + t * 0.6);
+      const yn = MathUtils.clamp(yc + p.off * 0.45 + Math.sin(t * 1.2 + p.ph) * 0.05, -0.95, 0.95);
+      const x = p.x * sp, y = yn * (half - R * p.s * 0.5);
+      let vis = 0;
+      if (clearX > 0) { cv.set(x, y, p.z).project(camera); vis = MathUtils.clamp((clearX - (cv.x + 1) / 2) / 0.06, 0, 1); }
+      p.k = still ? vis : p.k + (vis - p.k) * Math.min(1, dt * 5);
+      const s = R * p.s * p.k * (1 + 0.05 * Math.sin(t * 2 + p.ph));
+      o.position.set(x, y, p.z); o.rotation.set(0, 0, Math.cos(p.x * 2.3 - t * 0.45) * 0.25);
+      o.scale.set(s * 1.15, s * 0.9, s); o.updateMatrix(); // ยืดตามทางไหลเล็กน้อย ให้ดูเป็นของเหลว
+      oil.setMatrixAt(i, o.matrix);
+    }
+    oil.instanceMatrix.needsUpdate = true;
+  }
   function tint(dt: number) {
     for (const k of Object.keys(level) as (keyof typeof level)[]) {
       level[k] += (target[k] - level[k]) * Math.min(1, dt * 5);
@@ -376,11 +421,12 @@ export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boole
     const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0.016; last = ms; t += dt;
     boost *= Math.pow(0.25, dt);
     tint(still ? 1 : dt);
-    const grow = mode === 'ldl'; // เรื่องเล่าสินค้าอยู่โหมด LDL ทุกขั้น: คราบหนาขึ้นตอนแรกแล้วคงที่ ไม่บางลง (ไม่แสดงคราบหาย)
+    const grow = mode === 'ldl' && !story; // เรื่องเล่าสินค้า: ไม่มีคราบที่ผนังเลย (ไม่ให้คนดูรอให้คราบหาย · อย. ไม่ให้แสดงคราบหาย)
     pq = still ? (grow ? 1 : 0) : stepPlaque(pq, grow, dt); pqE = ease(pq);
     share += (shareT - share) * (still ? 1 : Math.min(1, dt * 0.7));
     placePlaque();
     (['rbc', 'tg', 'ldl', 'hdl'] as const).forEach((g) => place(g, still ? 0 : dt));
+    placeOil(still ? 0 : dt);
     renderer.render(scene, camera);
     focus();
   }
@@ -475,7 +521,7 @@ export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boole
     /** รับช่วงต่อจากฉากสำรอง (2D): คราบหนาเท่าเดิม สีชนิดที่เลือกสว่างเท่าเดิม LDL ที่ควรเกาะผนังก็เกาะอยู่แล้ว
      *  ไม่งั้นตอนสลับมา 3D คราบจะหายแล้วค่อยๆ พอกใหม่ ดูเหมือนฉากเริ่มเล่นซ้ำ */
     adopt(st: { pq: number; level: Record<string, number>; share?: number }) {
-      pq = st.pq; if (st.share !== undefined) share = st.share; pqE = ease(pq); lastPq = -1;
+      pq = story ? 0 : st.pq; if (st.share !== undefined) share = st.share; pqE = ease(pq); lastPq = -1;
       for (const k of Object.keys(level) as (keyof typeof level)[]) if (typeof st.level[k] === 'number') level[k] = st.level[k];
       if (mode === 'ldl' && pq > 0.05) groups.ldl.ps.forEach((p) => {
         if (p.stick === undefined) return;

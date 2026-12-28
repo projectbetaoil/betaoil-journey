@@ -53,13 +53,41 @@ export function createBloodFlat(canvas: HTMLCanvasElement, opt: { mobile: boolea
     if (m === mode) { if (still) draw(0); return; }
     mode = m;
     (Object.keys(target) as G[]).forEach((k) => (target[k] = m === 'none' ? 1 : k === m ? 1.6 : 0.3));
-    // เรื่องเล่าสินค้า: เกาะผนังแค่ 1 ใน 3 (เดิม 2 ใน 3) ให้มี LDL ลอยในเลือดมากพอจะเห็นว่าค่อยๆ น้อยลง
-    const pl = m === 'ldl' ? plaqueSpots(n.ldl, sites(), rnd).map((q, i) => (story && i % 3 === 1 ? null : q)) : [];
+    // เรื่องเล่าสินค้า: ไม่มี LDL ไปเกาะผนัง (ไม่มีคราบที่ผนังเลย เหมือน bloodScene.ts)
+    const pl = m === 'ldl' ? plaqueSpots(n.ldl, sites(), rnd).map((q, i) => (story ? null : q)) : [];
     ps.forEach((p) => { if (p.g !== 'ldl') return; const q = pl[p.i]; if (q) { p.stick = -q.delay; p.tx = q.tx; p.ty = q.ty; p.tz = q.tz; } else p.stick = undefined; });
     if (still) draw(0);
   };
 
   let boost = 0, last = 0, t = 0, running = false, raf = 0;
+  // น้ำมันเบต้าออยล์: หยดสีทองใสลอยไปกับเลือด (เหมือน bloodScene.ts) · ใช้รูปหยดเดียววาดเตรียมไว้ แล้ววางซ้ำ
+  const nO = mobile ? 30 : 64;
+  const oilPs = Array.from({ length: nO }, (_, i) => ({ x: rnd(-1, 1), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, z: rnd(-3, 3.2), s: i % 6 === 0 ? rnd(0.7, 1) : rnd(0.2, 0.5), v: rnd(0.9, 1.1), ph: rnd(0, 6.3), k: 0 }));
+  const drop = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const g = cv.getContext('2d')!, gr = g.createRadialGradient(24, 22, 1, 32, 32, 31);
+    gr.addColorStop(0, 'rgba(255,200,60,.16)'); gr.addColorStop(0.62, 'rgba(255,200,50,.3)'); gr.addColorStop(0.86, 'rgba(255,225,110,.85)'); gr.addColorStop(0.97, 'rgba(255,190,40,.7)'); gr.addColorStop(1, 'rgba(255,170,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 31, 0, 6.283); g.fill();
+    const hl = g.createRadialGradient(22, 19, 0, 22, 19, 9); hl.addColorStop(0, 'rgba(255,255,255,.95)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hl; g.beginPath(); g.arc(22, 19, 9, 0, 6.283); g.fill();
+    return cv;
+  })();
+  function drawOil(dt: number, front: boolean) {
+    for (const p of oilPs) {
+      if ((p.z >= 0) !== front) continue;
+      if (!front) { p.x += (p.v * 0.17 * (1 + boost * 2.2) * dt * 4) / span(); if (p.x > 1) p.x -= 2; }
+      const yc = 0.3 * Math.sin(p.x * 2.3 - t * 0.45) + 0.1 * Math.sin(p.x * 5.2 + t * 0.6);
+      const yn = Math.max(-0.95, Math.min(0.95, yc + p.off * 0.45 + Math.sin(t * 1.2 + p.ph) * 0.05));
+      const f = CAMZ / (CAMZ - p.z), x = W / 2 + p.x * span() * ppw * f, y = H / 2 - yn * (half - R * p.s * 0.5) * ppw * f;
+      const vis = clearX <= 0 ? 0 : Math.max(0, Math.min(1, (clearX - x / W) / 0.06));
+      p.k = still ? vis : p.k + (vis - p.k) * Math.min(1, dt * 5);
+      const r = R * p.s * p.k * ppw * f;
+      if (r < 0.5) continue;
+      c.globalAlpha = Math.min(1, Math.max(0.4, (p.z + 9) / 11));
+      c.drawImage(drop, x - r * 1.15, y - r * 0.9, r * 2.3, r * 1.8);
+    }
+    c.globalAlpha = 1;
+  }
   const span = () => VW / 2 + 2;
   let pq = 0, pqE = 0;
   const sites = () => plaqueSites(VW > VH * 1.4);
@@ -152,10 +180,12 @@ export function createBloodFlat(canvas: HTMLCanvasElement, opt: { mobile: boolea
     boost *= Math.pow(0.25, dt);
     (Object.keys(level) as G[]).forEach((k) => (level[k] += (target[k] - level[k]) * (still ? 1 : Math.min(1, dt * 5))));
     c.clearRect(0, 0, W, H);
-    const grow = mode === 'ldl'; // เรื่องเล่าสินค้าอยู่โหมด LDL ทุกขั้น: คราบหนาขึ้นตอนแรกแล้วคงที่ ไม่บางลง (ไม่แสดงคราบหาย)
+    const grow = mode === 'ldl' && !story; // เรื่องเล่าสินค้าอยู่โหมด LDL ทุกขั้น: คราบหนาขึ้นตอนแรกแล้วคงที่ ไม่บางลง (ไม่แสดงคราบหาย)
     pq = still ? (grow ? 1 : 0) : stepPlaque(pq, grow, dt); pqE = ease(pq);
     share += (shareT - share) * (still ? 1 : Math.min(1, dt * 0.7));
     drawPlaque();
+    for (const p of oilPs) if (p.z >= 0) { p.x += (p.v * 0.17 * (1 + boost * 2.2) * dt * 4) / span(); if (p.x > 1) p.x -= 2; }
+    drawOil(dt, false);
     ps.sort((a, b) => a.z - b.z);
     const ready = img.complete && img.naturalWidth > 0;
     for (const p of ps) {
@@ -195,6 +225,7 @@ export function createBloodFlat(canvas: HTMLCanvasElement, opt: { mobile: boolea
       c.restore();
     }
     c.globalAlpha = 1;
+    drawOil(dt, true);
     focus();
   }
   function focus() {
