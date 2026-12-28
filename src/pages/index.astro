@@ -1,0 +1,18 @@
+---
+// journey หน้าแรก (เจ้าของงานส่ง 27 ธ.ค. 2569): 1) วันละ 1 เม็ด แล้วเม็ดไหลลงหลอดอาหาร 2) เส้นเลือด น้ำมันเบต้าออยล์ไหลเข้ามา 3) ส่วนร่างกาย
+import Journey from '@/layouts/Journey.astro';
+import SwallowScene from '@/components/home/SwallowScene.astro';
+import BloodFlow from '@/components/home/BloodFlow.astro';
+import BodyMap from '@/components/home/BodyMap.astro';
+---
+<Journey title="BetaOil journey · ทดลอง">
+  <div class="intro"><b>BetaOil journey</b><span>เลื่อนลงเพื่อดูฉาก · เว็บทดลอง</span></div>
+  <SwallowScene />
+  <BloodFlow />
+  <BodyMap />
+  <div class="outro">จบ journey</div>
+</Journey>
+<style>
+  .intro, .outro { display: grid; place-items: center; gap: 4px; min-height: 40svh; background: var(--cv, #fbf6ec); color: #3b2a16; text-align: center; }
+  .intro b { font-size: 32px; } .intro span { font-size: 16px; color: #6b5a40; }
+</style>

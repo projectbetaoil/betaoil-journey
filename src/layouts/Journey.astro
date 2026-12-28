@@ -1,0 +1,21 @@
+---
+// หน้าว่างๆ สำหรับดูฉาก journey อย่างเดียว: ใช้สไตล์กลางและสคริปต์ตั้งค่าก่อนวาดหน้าแบบเดียวกับ betaoilV2 (Base.astro) แต่ไม่มีหัวเว็บ ตะกร้า แชท
+import '@/styles/global.css';
+import '@/styles/home-flow.css';
+import { vhScript, qualityScript } from '@/lib/inline-scripts.mjs';
+const { title = 'BetaOil journey' } = Astro.props;
+---
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <script is:inline set:html={vhScript} />
+    <script is:inline set:html={qualityScript} />
+  </head>
+  <body class="page-home">
+    <main><slot /></main>
+  </body>
+</html>

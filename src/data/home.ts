@@ -1,0 +1,44 @@
+import { v } from '@/lib/assetVersion';
+// เนื้อหาหน้าแรก แยกตาม 7 ส่วนของ wireframe (ไฟล์ออกแบบ: Wireframe เว็บเบต้าออยล์ มือถือ)
+// ข้อความใน [ ] หรือ todo = รอข้อมูลจริง / รอดีไซน์
+
+// ส่วน 1: แกะสินค้า 8 ขั้นตามการเลื่อน (artboard 1.1–1.8)
+// โมเดลจริงควรเป็นไฟล์เดียวที่มี animation ยาว 8 ช่วง (หรือ 1 clip ที่แบ่งเวลาเป็น 8 ช่วงเท่ากัน)
+// ถ้าไฟล์ไม่มี animation ตัวเล่นจะหมุนกล่องแทน เพื่อให้ทดสอบได้ก่อนโมเดลจริงมา
+export const unbox = {
+  model: v('/models/betaoil-box.glb'), // TODO: เปลี่ยนเป็น /models/betaoil-unbox.glb เมื่อได้โมเดลแกะกล่อง
+  poster: v('/images/poster-box.webp'),
+  alt: 'กล่อง BetaOil ถูกแกะออกทีละขั้น จนเห็นซอฟต์เจลสีเหลือง',
+  skipTo: '#order',
+  // วิดีโอเปิดหน้าแรก (คนแกะกล่อง → ดึงแผง → แกะเม็ด → บีบเม็ด → น้ำมันไหลต่อเข้าฉาก "3 น้ำมันพืช")
+  // ยังไม่มีไฟล์ = null → หน้าแรกแสดงภาพนิ่งเหมือนเดิม · ได้ไฟล์แล้วให้ใส่ตามตัวอย่างใน heroVideoDemo ด้านล่าง
+  // สเปกไฟล์ที่ต้องส่งมา: ดู README หัวข้อ "วิดีโอเปิดหน้าแรก"
+  video: null as HeroVideo | null,
+  steps: [
+    'ถือกล่อง',
+    'ซูมเข้ากล่อง',
+    'แกะกล่อง',
+    'เอาซองออก',
+    'ฉีกซอง',
+    'ดึงแผงเม็ดออก',
+    'แกะเม็ดออก',
+    'บีบเม็ด ให้เห็นน้ำมันข้างใน',
+  ],
+};
+
+export interface HeroVideo {
+  desktop: { webm: string; mp4: string; w: number; h: number }; // แนวนอน 16:9
+  mobile: { webm: string; mp4: string; w: number; h: number };  // แนวตั้ง 9:16
+  stepAt: number[]; // วินาทีที่แต่ละขั้น (8 ขั้นตาม steps) เริ่ม ใช้แสดงจุดบอกขั้นด้านขวา
+  scrub: boolean;   // true = เล่นตามการเลื่อนจอ (ตาม wireframe) · false = เล่นเองครั้งเดียว
+}
+
+// วิดีโอตัวอย่างชั่วคราว ใช้ทดสอบในหน้า /lab/hero/ เท่านั้น (ลบได้เมื่อได้วิดีโอจริง)
+export const heroVideoDemo: HeroVideo = {
+  desktop: { webm: '/videos/demo-d.webm', mp4: '/videos/demo-d.mp4', w: 1280, h: 720 },
+  mobile: { webm: '/videos/demo-m.webm', mp4: '/videos/demo-m.mp4', w: 720, h: 1280 },
+  stepAt: [0, 1, 2, 3, 4, 5, 6, 7],
+  scrub: true,
+};
+
+// ส่วน 3: ภาพร่างกายแต่ละจุด ย้ายไปอยู่ที่ src/data/body.ts (21 ธ.ค. 2569)

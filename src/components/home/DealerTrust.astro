@@ -1,0 +1,582 @@
+---
+// "ก่อนสั่งกับเรา" ตามไฟล์ดีไซน์ Website Beta Oil.pdf: HOPEFUL x RELIFE (เราคือใคร) → เช็กบัตรตัวแทน → สินค้ามี อย.
+// ข้อมูลทั้งหมดดึงจาก src/data/site.ts (store.dealerId, store.appointment, store.dealerCheckUrl, store.dealerVideoUrl, product.fdaNumber, fdaRecord)
+// ⚠ ดีไซน์เขียนว่า "ร้านนี้ดูแลโดยบริษัท โฮปฟูล เวลเนส จำกัด" แต่ผู้ขายคือ รีไลฟ์ โซลูชั่นส์ จึงใช้ชื่อเรา (ดู docs/DESIGN-HANDOFF.md)
+// ⚠ ชื่อผู้ถือบัตรยังไม่ยืนยัน (ในดีไซน์ไม่ตรงกับรูปบัตร): แสดงเมื่อใส่ store.appointment.holder แล้วเท่านั้น
+// ⚠ ปุ่ม "ตรวจรหัสกับโฮปฟูล" แสดงเมื่อใส่ store.dealerCheckUrl แล้ว · การ์ดวิดีโอกดเล่นได้เมื่อใส่ store.dealerVideoUrl
+// ⚠ กฎ อย.: ส่วนนี้พูดแค่ตัวแทน บริษัท และเลข อย. ไม่มีคำอ้างสรรพคุณ
+import Pic from '@/components/ui/Pic.astro';
+import DocViewer from '@/components/ui/DocViewer.astro';
+import { oryorCheckUrl } from '@/data/design';
+import { fdaCheckUrl } from '@/data/site';
+import { siteFor, designFor } from '@/i18n/data';
+import { useLang } from '@/i18n';
+const { lang, t } = useLang(Astro);
+const { store, product, fdaRecord, brand } = siteFor(lang);
+const ap = store.appointment;
+const { fdaVerify } = designFor(lang);
+const checkUrl = fdaCheckUrl ?? oryorCheckUrl;
+const ext = { target: '_blank', rel: 'noopener' };
+---
+<section class="trust" id="dealer" aria-labelledby="co-h" data-trust>
+  <div class="co">
+    <div class="co-art">
+      {/* ภาพบริษัทแยกเป็นชั้น: ฉากอาคาร + ผู้บริหาร 2 ท่านเป็นภาพตัดแยก (จากไฟล์ดีไซน์) จึงขยับเข้าฉากและเคลื่อนไหวได้ทีละคน */}
+      <div class="co-stage" data-rv="duo" role="img" aria-label={t('ผู้บริหาร HOPEFUL และ RELIFE หน้าอาคารบริษัท', 'HOPEFUL and RELIFE executives in front of the company buildings')}>
+        <Pic class="co-bg" name="company-bg" w={780} h={457} sizes="(max-width: 1119px) 100vw, 1120px" alt="" mobile={{ name: 'company-bg-m3', w: 780, h: 975, media: '(max-width: 559px)' }} />
+        <span class="fd fl"><Pic name="founder-l" w={187} h={359} sizes="(max-width: 559px) 44vw, (max-width: 1119px) 24vw, 270px" alt="" /></span>
+        <span class="fd fr"><Pic name="founder-r" w={251} h={336} sizes="(max-width: 559px) 59vw, (max-width: 1119px) 33vw, 360px" alt="" /></span>
+      </div>
+    </div>
+    {/* ซอฟต์เจลลอยรอบภาพบริษัท ต่อจากเม็ดที่ลอยมาจากฉากแกะกล่อง ขยับตามการเลื่อนจอ (ตกแต่งอย่างเดียว) */}
+    <i class="co-gel g1" aria-hidden="true"></i><i class="co-gel g2" aria-hidden="true"></i><i class="co-gel g3" aria-hidden="true"></i>
+    <div class="co-txt" data-rv="left">
+      <h2 id="co-h" class="sr">HOPEFUL x RELIFE · {store.legalName}</h2>
+      {/* ⚠ ใช้ "ผู้จัดจำหน่าย" ไม่ใช่ "ผู้ผลิต": ผู้ผลิตตามฉลากคือ product.manufacturer (โอดี อินโนวาคอสเม็กซ์) */}
+      <p>{t(
+        <><span class="ln"><span class="nb">ตัวแทนจำหน่ายและพาร์ทเนอร์</span><wbr /><span class="nb">อย่างเป็นทางการ</span></span> <span class="ln">กับแบรนด์ HOPEFUL (โฮปฟูล)</span> <span class="ln">ผู้จัดจำหน่ายอาหารเสริมเบต้าออยล์</span></>,
+        <><span class="ln">Official dealer and partner of HOPEFUL,</span> <span class="ln">distributor of the BetaOil food supplement</span></>,
+      )}</p>
+    </div>
+  </div>
+
+  <div class="gold">
+    <div class="deal">
+      <Pic class="boxes" data-rv="box" name="dealer-boxes" w={420} h={390} sizes="(max-width: 719px) 48vw, 460px" alt={t('กล่อง ซอง และแผงซอฟต์เจล BETA OIL', 'BETA OIL box, pouch and softgel blister')} />
+      <div class="head">
+        <h2 id="dealer-h" data-rv="up">{t('ก่อนสั่งกับเรา', 'Before you order')}</h2>
+        <p class="badge" data-rv="pop" style="--d:.12s">{t('เช็กบัตรตัวแทนได้', 'Check our dealer card')}</p>
+        <p class="lead" data-rv="up" style="--d:.2s">{t(`ร้านนี้ดูแลโดย ${store.legalName} พิมพ์รหัสตัวแทนที่ได้รับ เช็กได้ที่นี่ทันที ไม่ต้องเปิดเว็บอื่น`, `This shop is run by ${store.legalName}. Type the dealer ID you were given and check it right here.`)}</p>
+        <div class="code" data-rv="up" style="--d:.3s">
+          <span><small>{t('รหัสตัวแทนของเรา', 'Our dealer ID')}</small><b>{store.dealerId}</b></span>
+          <button type="button" data-copy={store.dealerId}>{t('คัดลอกรหัส', 'Copy ID')}</button>
+        </div>
+        {/* เช็กรหัสตัวแทนในเว็บนี้เลย: เทียบกับรหัสของร้านเรา (store.dealerId) ในเครื่องลูกค้า ไม่ส่งข้อมูลไปไหน
+            ⚠ เว็บนี้ยืนยันได้เฉพาะรหัสของร้านเรา รหัสอื่นจึงขึ้นว่า "ไม่ใช่รหัสของร้านนี้" ไม่ได้บอกว่าเป็นของปลอม */}
+        <form class="vf" data-rv="up" style="--d:.42s" id="dealer-check" data-verify={store.dealerId} data-channels={JSON.stringify(store.channels.map((c) => ({ l: c.label, n: c.name, m: c.match })))} data-hagent={store.hopeful.agentUrl} data-hpage={store.hopeful.pageUrl} novalidate>
+          <label for="dealer-code">{t('เช็กรหัสตัวแทน หรือลิงก์เพจ', 'Check a dealer ID or page link')}</label>
+          <div class="vrow">
+            <input id="dealer-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder={t(`รหัส เช่น ${store.dealerId} หรือวางลิงก์เพจ`, `An ID like ${store.dealerId}, or paste a page link`)} />
+            <button type="submit">{t('ตรวจ', 'Check')}</button>
+          </div>
+          <div class="vres" aria-live="polite">
+            <div class="ok" hidden>
+              <p class="vt"><i aria-hidden="true">✓</i>{t('ตัวแทนจำหน่ายที่ถูกต้อง', 'Authorized dealer')}</p>
+              <dl>
+                <dt>{t('รหัส', 'ID')}</dt><dd><b>{store.dealerId}</b></dd>
+                <dt>{t('บริษัท', 'Company')}</dt><dd>{store.legalName}</dd>
+                <dt>{t('แต่งตั้งโดย', 'Appointed by')}</dt><dd>{t('HOPEFUL (โฮปฟูล) ผู้จัดจำหน่าย BETA OIL', 'HOPEFUL, the BETA OIL distributor')}</dd>
+                <dt>{t('ช่วงเวลา', 'Valid')}</dt><dd>{ap.period}</dd>
+              </dl>
+              <p class="vacts"><a class="vlink" href="#dealer-proof">{t('ดูบัตรตัวแทนและหนังสือแต่งตั้ง ↓', 'See the dealer card and appointment letter ↓')}</a>
+                <a class="vlink" href={store.hopeful.agentUrl + store.dealerId} target="_blank" rel="noopener">{t('ดูในทะเบียนตัวแทนของโฮปฟูล ↗', 'See it in the HOPEFUL dealer registry ↗')}</a></p>
+            </div>
+            <div class="no" hidden>
+              <p class="vt"><i aria-hidden="true">!</i><span>{t('ไม่ใช่รหัสของร้านนี้', 'Not this shop’s ID')} <b data-typed></b></span></p>
+              <p>{t(`รหัสของร้านเราคือ ${store.dealerId} เท่านั้น ถ้าคุณกำลังจะซื้อกับร้านหรือเพจอื่น ส่งรหัสหรือลิงก์เพจมาให้เราช่วยดูทาง LINE ได้`, `Our only dealer ID is ${store.dealerId}. If you are about to buy from another shop or page, send us its ID or link on LINE and we will help you check.`)}</p>
+              <p class="vacts"><a class="vlink" data-hagent-link href={store.hopeful.agentUrl} target="_blank" rel="noopener">{t('ตรวจรหัสนี้ในทะเบียนโฮปฟูล ↗', 'Check this ID in the HOPEFUL registry ↗')}</a>
+                <a class="vlink" href={brand.line.url} rel="noopener">{t('ส่งให้เราช่วยดูทาง LINE', 'Ask us on LINE')}</a></p>
+            </div>
+            <div class="ok chok" hidden>
+              <p class="vt"><i aria-hidden="true">✓</i>{t('ช่องทางทางการของร้านนี้', 'An official channel of this shop')}</p>
+              <p>{t('ตรงกับ', 'Matches')} <b data-chname></b> {t(`ของ ${store.legalName} (รหัสตัวแทน ${store.dealerId})`, `of ${store.legalName} (dealer ID ${store.dealerId})`)}</p>
+            </div>
+            <div class="no chno" hidden>
+              <p class="vt"><i aria-hidden="true">!</i><span>{t('ไม่อยู่ในช่องทางของร้านนี้', 'Not one of this shop’s channels')}</span></p>
+              <p>{t('ไม่ได้แปลว่าเป็นเพจปลอม อาจเป็นตัวแทนรายอื่น ชื่อเพจและรูปลอกเลียนกันได้ ให้ใช้ลิงก์จากหน้าโปรไฟล์ของเพจ แล้วตรวจกับโฮปฟูลอีกครั้ง', 'This does not mean the page is fake; it may belong to another dealer. Page names and photos can be copied, so use the link from the page’s profile and check it with HOPEFUL.')}</p>
+              <p class="vacts"><a class="vlink" data-hpage-link href={store.hopeful.pageUrl} target="_blank" rel="noopener">{t('ตรวจเพจนี้กับโฮปฟูล ↗', 'Check this page with HOPEFUL ↗')}</a>
+                <a class="vlink" href={brand.line.url} rel="noopener">{t('ส่งให้เราช่วยดูทาง LINE', 'Ask us on LINE')}</a></p>
+            </div>
+            <p class="empty" hidden>{t('พิมพ์รหัสตัวแทนหรือวางลิงก์เพจก่อนกดตรวจ', 'Type a dealer ID or paste a page link first')}</p>
+          </div>
+          <details class="chs">
+            <summary>{t('ช่องทางทางการของร้านเรา', 'Our official channels')}</summary>
+            <ul>{store.channels.map((c) => <li><span>{c.label}</span><a href={c.url} rel="noopener">{c.name}</a></li>)}</ul>
+          </details>
+        </form>
+        {store.dealerCheckUrl && <>
+          <a class="pill blue" href={store.dealerCheckUrl} {...ext}>{t('ตรวจรหัสกับโฮปฟูล ↗', 'Check the ID with HOPEFUL ↗')}</a>
+          <p class="hint">{t(`พอเปิดหน้าเว็บแล้ว ให้พิมพ์หรือวาง ${store.dealerId} ในช่องค้นหา`, `On that page, type or paste ${store.dealerId} into the search box`)}</p>
+        </>}
+      </div>
+    </div>
+
+    {/* หลักฐานตัวแทน: 2 แผ่นขนาดเท่ากัน วางคู่กัน (มือถือเรียงลงมา) · ซ้าย = บัตรตัวแทน + หนังสือแต่งตั้ง · ขวา = คลิปจากทีมรีไลฟ์
+        คลิปยังไม่มา (ขอ 21 ธ.ค. 2569): ใช้ภาพปกคลิปจากดีไซน์ไปก่อน มีป้าย "เร็วๆ นี้" ปิดปุ่มเล่นในภาพ และลิงก์ทัก LINE ระหว่างรอ
+        ใส่ลิงก์คลิปที่ store.dealerVideoUrl แล้วแผ่นขวาจะกลายเป็นปุ่มเปิดคลิปเอง */}
+    <div class="proof" id="dealer-proof">
+      <p class="proof-h" data-rv="up">{t('เอกสารยืนยันตัวแทน', 'Proof that we are an authorized dealer')}</p>
+      <figure class="card" data-rv="card">
+        <span class="cimg"><Pic name="dealer-card" w={480} h={276} sizes="(max-width: 719px) 92vw, 500px" alt={t(`บัตรตัวแทนจำหน่าย ${store.legalName} รหัส ${store.dealerId}`, `Dealer card of ${store.legalName}, ID ${store.dealerId}`)} /></span>
+        <figcaption>
+          {ap.holder && <span class="holder">{t('ผู้ถือบัตร', 'Card holder')} <b>{ap.holder}</b></span>}
+          {/* กดแล้วเปิดหนังสือเต็มจอให้อ่าน (src/components/ui/DocViewer.astro) */}
+          <button type="button" class="letter" aria-haspopup="dialog" data-doc={`/images/d/${ap.letterImg}-full`} data-doc-w="1600" data-doc-h="2262"
+            data-doc-title={t(`หนังสือแต่งตั้งปี ${ap.year}`, `Appointment letter ${ap.year}`)}
+            data-doc-alt={t(`หนังสือรับรองการแต่งตั้งตัวแทนจำหน่ายอย่างเป็นทางการ จากบริษัท โฮปฟูล จำกัด ถึง ${store.legalName} รหัสตัวแทน ${store.dealerId} มีผล ${ap.period}`, `Official dealer appointment letter from Hopeful Co., Ltd. for ${store.legalName}, dealer ID ${store.dealerId}, valid ${ap.period} (in Thai)`)}>
+            <Pic class="ltr" data-rv="tilt" style="--d:.35s" name={ap.letterImg} w={136} h={192} sizes="80px" alt="" />
+            <span><b>{t(`หนังสือแต่งตั้งปี ${ap.year}`, `Appointment letter ${ap.year}`)}</b>{ap.period}<u>{t('กดเพื่ออ่านเต็มจอ', 'Read it full screen')}</u></span>
+          </button>
+          <small class="note">{store.dealerProof}</small>
+        </figcaption>
+      </figure>
+      <figure class="card clip" data-rv="card" style="--d:.12s">
+        {store.dealerVideoUrl
+          ? <a class="vimg" href={store.dealerVideoUrl} {...ext} aria-label={t('ดูคลิปจากทีมรีไลฟ์ (เปิดแท็บใหม่)', 'Watch the clip from the Relife team (opens a new tab)')}><Pic name="dealer-video" w={416} h={240} sizes="(max-width: 719px) 92vw, 500px" alt="" /></a>
+          : <span class="vimg soon"><Pic name="dealer-video" w={416} h={240} sizes="(max-width: 719px) 92vw, 500px" alt="" /><span class="chip"><i aria-hidden="true"></i>{t('คลิปเร็วๆ นี้', 'Clip coming soon')}</span></span>}
+        <figcaption>
+          <b class="ct">{t('คลิปจากทีมรีไลฟ์', 'A clip from the Relife team')}</b>
+          <span class="cs">{store.dealerVideoUrl
+            ? t('ฟังจากทีมงานเองว่าเราเป็นใคร และสั่งกับเราอย่างไรให้มั่นใจ', 'Hear from the team who we are and how to order with confidence')
+            : t('กำลังเตรียมคลิปให้ดู ระหว่างนี้สงสัยอะไร ทักถามทีมงานได้เลย', 'We are preparing the clip. In the meantime, ask the team anything.')}</span>
+          {!store.dealerVideoUrl && <a class="vlink" href={brand.line.url} rel="noopener">{t(`ทัก LINE ${brand.line.id}`, `Message us on LINE ${brand.line.id}`)}</a>}
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="fda-wrap">
+      <h2 class="fda-h" id="fda-h2" data-rv="up">{t(<>ได้รับรองจาก อย<i>.</i></>, <>Thai FDA registered<i>.</i></>)}</h2>
+      {/* ตรวจเลข อย. ในเว็บนี้เลย: ระบบ อย. ไม่มี API ให้เว็บอื่นเรียกได้ (oryor.com เป็นแอปที่ดึงข้อมูลภายใน ไม่เปิด CORS)
+          จึงเทียบกับข้อมูลที่เราบันทึกจากระบบ อย. (fdaRecord ใน src/data/site.ts) ในเครื่องลูกค้า แล้วบอกวันที่ตรวจล่าสุด + ลิงก์ตรวจซ้ำที่เว็บ อย.
+          เลขอื่นที่ไม่ใช่ของเรา: บอกว่าไม่ใช่เลขของ BetaOil และพาไปตรวจที่เว็บ อย. (ไม่ได้บอกว่าเลขนั้นปลอม) */}
+      <form class="vf fv" data-rv="up" style="--d:.12s" id="fda-check" data-fda={product.fdaNumber} data-oryor={checkUrl} novalidate>
+        <label for="fda-no">{t('เช็คเลข อย. ได้ที่นี่', 'Check a Thai FDA number here')}</label>
+        <div class="vrow">
+          <input id="fda-no" name="fda" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="40" placeholder={t('เลข 13 หลักบนกล่อง', '13-digit number on the box')} />
+          <button type="submit">{t('ตรวจ', 'Check')}</button>
+        </div>
+        <button type="button" class="fill" data-fill={product.fdaNumber}>{t('เบต้าออยล์ อย. เลขที่', 'BetaOil Thai FDA No.')} <span class="num">{product.fdaNumber}</span></button>
+        <div class="vres" aria-live="polite">
+          <div class="ok" hidden>
+            <p class="vt"><i aria-hidden="true">✓</i>{t('เลข อย. ถูกต้อง ตรงกับ BetaOil', 'Valid number, matches BetaOil')}</p>
+            <dl>
+              <dt>{t('เลข อย.', 'Number')}</dt><dd><b>{fdaRecord.number}</b></dd>
+              <dt>{t('ชื่อ', 'Name')}</dt><dd>{fdaRecord.nameTh}</dd>
+              <dt>{t('ประเภท', 'Type')}</dt><dd>{fdaRecord.type}</dd>
+              <dt>{t('ผู้รับอนุญาต', 'Licensee')}</dt><dd>{fdaRecord.licensee}</dd>
+              <dt>{t('สถานะ', 'Status')}</dt><dd><span class="st"><i></i>{fdaRecord.statusShort}</span></dd>
+            </dl>
+            <p class="fsrc">{t(`เทียบกับข้อมูลที่เราบันทึกจากระบบ อย. (oryor.com) เมื่อ ${fdaRecord.checkedAt}`, `Checked against the record we saved from the Thai FDA system (oryor.com) on ${fdaRecord.checkedAt}`)}</p>
+            <p class="vacts"><button type="button" class="vlink cp" data-copy={product.fdaNumber}>{t('คัดลอกเลข', 'Copy number')}</button>
+              <a class="vlink" href={checkUrl} {...ext}>{t('ตรวจซ้ำที่เว็บ อย. ↗', 'Check again on the Thai FDA website ↗')}</a></p>
+          </div>
+          <div class="no" hidden>
+            <p class="vt"><i aria-hidden="true">!</i><span>{t('ไม่ใช่เลข อย. ของ BetaOil', 'Not the BetaOil number')} <b data-typed></b></span></p>
+            <p>{t(`เลขของ BetaOil คือ ${product.fdaNumber} เว็บนี้ตรวจได้เฉพาะเลขของสินค้าเรา ถ้าเป็นสินค้าอื่น ตรวจได้ที่เว็บ อย.`, `BetaOil's number is ${product.fdaNumber}. This site can only confirm our own product; for other products, check on the Thai FDA website.`)}</p>
+            <p class="vacts"><a class="vlink" href={checkUrl} {...ext}>{t('ตรวจเลขนี้ที่เว็บ อย. ↗', 'Check this number on the Thai FDA website ↗')}</a></p>
+          </div>
+          <div class="no bad" hidden>
+            <p class="vt"><i aria-hidden="true">!</i><span>{t('รูปแบบเลขไม่ถูก', 'That does not look like a Thai FDA food number')}</span></p>
+            <p>{t('เลข อย. อาหารมี 13 หลัก เช่น 13-1-01566-5-0001 ดูได้ในกรอบ อย. บนกล่อง', 'Thai FDA food numbers have 13 digits, like 13-1-01566-5-0001, printed in the FDA box on the pack.')}</p>
+          </div>
+          <p class="empty" hidden>{t('พิมพ์เลข อย. ก่อนกดตรวจ', 'Type the number first')}</p>
+        </div>
+        {/* วิธีตรวจเองที่เว็บ อย. (ย้ายมาจากการ์ดในส่วน "ระวังสินค้าปลอม" ให้ตรวจ อย. มีที่เดียวในเว็บ) */}
+        <details class="chs">
+          <summary>{t('อยากตรวจเองที่เว็บ อย.? ดูวิธี 3 ขั้น', 'Want to check on the Thai FDA website? 3 steps')}</summary>
+          <ol class="steps">{fdaVerify.steps.map((st, i) => <li>{i === 0 ? <a href={checkUrl} {...ext}>{st} ↗</a> : st}{i === 2 && <small>{t('ผลิตโดย', 'Made by')} {product.manufacturer.name}</small>}</li>)}</ol>
+          <p class="other">{fdaVerify.other}</p>
+        </details>
+      </form>
+      <div class="fda-art" data-rv="page" style="--d:.1s">
+        {/* กดแล้วเปิดหน้า อย. เต็มจอให้อ่าน (DocViewer) · รูปเต็มมาจากภาพหน้าจอต้นฉบับในไฟล์ดีไซน์ 1920px · มือถือเปิดมาขยายที่ช่วงชื่อหัวข้อ+ข้อมูลให้อ่านได้เลย */}
+        <button type="button" class="fda-open" aria-haspopup="dialog" data-doc="/images/d/fda-page-full" data-doc-w="1920" data-doc-h="815" data-doc-view="165 590"
+          data-doc-title={t('ข้อมูลผลิตภัณฑ์จาก อย.', 'Thai FDA product record')}
+          data-doc-alt={t(`หน้าข้อมูลผลิตภัณฑ์เลข ${product.fdaNumber} ในระบบตรวจสอบของ อย.`, `The Thai FDA product page for ${product.fdaNumber}`)}>
+          <Pic name="fda-page" w={800} h={283} class="fda-page" sizes="(max-width: 719px) 100vw, 560px" alt="" />
+          <u>{t('กดเพื่ออ่านเต็มจอ', 'Read it full screen')}</u>
+        </button>
+        {/* กล่องและมือถือแผงโผล่ขึ้นจากหลังหน้า อย.: หน้า อย. อยู่หน้าสุด ไม่มีอะไรบัง และขอบล่างของกล่อง/ข้อมือซ่อนหลังหน้า อย. พอดี */}
+        <Pic name="fda-box-2" w={440} h={323} class="fda-box" sizes="(max-width: 719px) 54vw, 400px" alt={t('กล่อง BetaOil', 'BetaOil box')} />
+        <Pic name="fda-hand-2" w={560} h={595} class="fda-hand" sizes="(max-width: 719px) 62vw, 460px" alt={t('แผงซอฟต์เจล BetaOil', 'A BetaOil softgel blister')} />
+      </div>
+    </div>
+  </div>
+  <DocViewer />
+</section>
+
+<script>
+  import { tx } from '@/i18n/client';
+  import { showAhead } from '@/lib/flying';
+  // ลูกเล่นตอนเลื่อนถึง: ชิ้นที่มี data-rv ค่อยๆ เข้าฉากเมื่อโผล่ในจอ (เล่นครั้งเดียว เห็นชัดกว่าแบบผูกกับระยะเลื่อน)
+  // ลดการเคลื่อนไหว / ไม่มี JS = แสดงทันที ไม่มีอะไรซ่อน
+  const trust = document.querySelector<HTMLElement>('[data-trust]');
+  if (trust && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    trust.classList.add('rv-on');
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+    const rv = trust.querySelectorAll('[data-rv]');
+    rv.forEach((el) => io.observe(el)); showAhead(rv, 'in');
+    // ฉากบริษัทขยับตามเมาส์ (เฉพาะจอที่มีเมาส์): คนอยู่ใกล้กว่าฉากหลังจึงขยับมากกว่า
+    const stage = trust.querySelector<HTMLElement>('.co-stage');
+    if (stage && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); stage.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); stage.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
+      stage.addEventListener('pointerleave', () => { stage.style.removeProperty('--px'); stage.style.removeProperty('--py'); });
+    }
+    // บัตรตัวแทนเอียงตามเมาส์ (คอม) เหมือนถือบัตรจริงหันรับแสง
+    const ci = trust.querySelector<HTMLElement>('.cimg');
+    if (ci && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      ci.addEventListener('pointermove', (ev) => { const r = ci.getBoundingClientRect(); ci.style.setProperty('--ry', `${((ev.clientX - r.left) / r.width - .5) * 14}deg`); ci.style.setProperty('--rx', `${((ev.clientY - r.top) / r.height - .5) * -12}deg`); });
+      ci.addEventListener('pointerleave', () => { ci.style.removeProperty('--rx'); ci.style.removeProperty('--ry'); });
+    }
+  }
+  // เช็กรหัสตัวแทน: ไม่สนตัวพิมพ์เล็ก-ใหญ่ ช่องว่าง ขีด (vip 0083, VIP-0083 = VIP0083)
+  const vf = document.querySelector<HTMLFormElement>('[data-verify]');
+  if (vf) {
+    const norm = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    // ลิงก์/ไอดีเพจ: ตัด https:// www. m. ? # / ท้าย และไม่สนตัวพิมพ์
+    const nlink = (v: string) => v.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^(www|m|web)\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    const isCode = (v: string) => /^[a-z]{2,4}[\s-]?\d{3,6}$/i.test(v.trim());
+    const ours = norm(vf.dataset.verify!);
+    const chans = JSON.parse(vf.dataset.channels || '[]') as { l: string; n: string; m: string[] }[];
+    chans.push({ l: 'Website', n: location.host, m: [location.host] });
+    const inp = vf.querySelector('input')!;
+    const box = (sel: string) => vf.querySelector<HTMLElement>(sel)!;
+    const all = [box('.ok:not(.chok)'), box('.no:not(.chno)'), box('.chok'), box('.chno'), box('.empty')];
+    const [ok, no, chok, chno, empty] = all;
+    const show = (el: HTMLElement | null) => { for (const x of all) x.hidden = x !== el; vf.dataset.state = el ? 'on' : ''; };
+    vf.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const raw = inp.value.trim().slice(0, 200);
+      if (!raw) { show(empty); inp.focus(); return; }
+      if (isCode(raw)) {
+        const v = norm(raw);
+        if (v === ours) return show(ok);
+        no.querySelector('[data-typed]')!.textContent = `(${raw.slice(0, 20)})`;
+        no.querySelector<HTMLAnchorElement>('[data-hagent-link]')!.href = vf.dataset.hagent + encodeURIComponent(v);
+        return show(no);
+      }
+      const q = nlink(raw);
+      const hit = chans.find((c) => c.m.some((m) => { const k = nlink(m); return q === k || q.startsWith(k + '/'); }));
+      if (hit) { chok.querySelector('[data-chname]')!.textContent = `${hit.l} ${hit.n}`; return show(chok); }
+      chno.querySelector<HTMLAnchorElement>('[data-hpage-link]')!.href = vf.dataset.hpage + encodeURIComponent(raw);
+      show(chno);
+    });
+    inp.addEventListener('input', () => { if (vf.dataset.state) show(null); });
+    // ลิงก์ /?dealer=VIP0083#dealer-check จะใส่รหัสและตรวจให้เลย
+    const q = new URLSearchParams(location.search).get('dealer');
+    if (q) { inp.value = q.slice(0, 200); vf.requestSubmit(); }
+  }
+  // ตรวจเลข อย.: ใช้เฉพาะตัวเลข (ขีด ช่องว่าง จุด ไม่สน) เลขอาหารมี 13 หลัก
+  const fv = document.querySelector<HTMLFormElement>('[data-fda]');
+  if (fv) {
+    const digits = (v: string) => v.replace(/\D/g, '');
+    const ours = digits(fv.dataset.fda!);
+    const inp = fv.querySelector('input')!;
+    const box = (sel: string) => fv.querySelector<HTMLElement>(sel)!;
+    const all = [box('.ok'), box('.no:not(.bad)'), box('.bad'), box('.empty')];
+    const [ok, no, bad, empty] = all;
+    const show = (el: HTMLElement | null) => { for (const x of all) x.hidden = x !== el; fv.dataset.state = el ? 'on' : ''; };
+    fv.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const raw = inp.value.trim().slice(0, 40);
+      if (!raw) { show(empty); inp.focus(); return; }
+      const d = digits(raw);
+      if (d === ours) return show(ok);
+      if (d.length !== 13 || /[^\d\s\-./]/.test(raw)) return show(bad);
+      no.querySelector('[data-typed]')!.textContent = `(${d.slice(0, 2)}-${d.slice(2, 3)}-${d.slice(3, 8)}-${d.slice(8, 9)}-${d.slice(9)})`;
+      show(no);
+    });
+    inp.addEventListener('input', () => { if (fv.dataset.state) show(null); });
+    fv.querySelector<HTMLButtonElement>('[data-fill]')!.addEventListener('click', (ev) => { inp.value = (ev.currentTarget as HTMLButtonElement).dataset.fill!; fv.requestSubmit(); });
+  }
+  document.querySelector('[data-trust]')?.addEventListener('click', async (ev) => {
+    const b = (ev.target as Element).closest<HTMLButtonElement>('[data-copy]');
+    if (!b) return;
+    const label = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = tx('คัดลอกแล้ว ✓', 'Copied ✓'); } catch { b.textContent = b.dataset.copy!; }
+    setTimeout(() => { b.textContent = label; }, 2200);
+  });
+</script>
+
+<style>
+  .trust { --blue: #3d6fe0; --red: #d23a2a; background: transparent; overflow: hidden; }
+  /* ภาพบริษัท: ขอบล่าง (และขอบซ้าย-ขวาบนจอกว้าง) จางกลืนกับพื้นหน้าเว็บ ไม่เป็นกรอบสี่เหลี่ยมแปะ · กล่องสินค้าที่เคยโผล่ครึ่งใบที่มุมล่างซ้ายลบออกจากไฟล์รูปแล้ว */
+  .co-art { -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 10%, #000 80%, transparent); }
+  .trust :global(img) { display: block; width: 100%; height: auto; }
+  .nb { white-space: nowrap; }
+
+  /* ---------- HOPEFUL x RELIFE ---------- */
+  .co { position: relative; container-type: inline-size; }
+  .co-txt { padding: 4px 18px 18px; text-align: center; }
+  .co-txt .ln { display: block; }
+  .co-txt p { margin: 0 auto; max-width: 36ch; font-size: 16px; line-height: 1.6; color: #3a3530; }
+
+  /* ลูกเล่นตอนเลื่อนจอ (เบราว์เซอร์ที่รองรับ scroll-driven animation): ภาพบริษัทค่อยๆ ซูมออก ข้อความเลื่อนเข้า
+     กล่องสินค้าลอยขึ้นมาหมุนเข้าที่ · ไม่ใช้ JS · ปิดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว */
+  /* แสงวาบพาดผ่านภาพบริษัทหนึ่งครั้งตอนเลื่อนผ่าน · ซอฟต์เจลลอยรอบภาพ (เพิ่ม 21 ธ.ค. 2569 ลูกค้าขอให้ส่วนนี้มีความเคลื่อนไหว) */
+  .co-art { position: relative; }
+  .co-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 246 214 / .55) 50%, transparent 62%) no-repeat; background-size: 250% 100%; mix-blend-mode: soft-light; }
+  .co-gel { position: absolute; z-index: 1; display: block; aspect-ratio: 380 / 238; pointer-events: none; background: url(/images/design/unbox/gel.webp) center / contain no-repeat; filter: drop-shadow(0 10px 12px rgb(120 80 10 / .2)); }
+  .g1 { left: 3%; top: 6%; width: clamp(30px, 4.4vw, 64px); rotate: 28deg; }
+  .g2 { right: 2%; top: 42%; width: clamp(24px, 3.2vw, 50px); rotate: -36deg; background-image: url(/images/design/unbox/gel-b1.webp); filter: none; opacity: .85; }
+  .g3 { left: 44%; top: 2%; width: clamp(18px, 2vw, 32px); rotate: 64deg; background-image: url(/images/design/unbox/gel-b2.webp); filter: none; opacity: .7; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .co-art { overflow: hidden; }
+      /* ภาพซูมออกตอนเข้าจอ แล้วเลื่อนช้ากว่าหน้าเว็บต่อจนพ้นจอ (parallax) ภาพจึงขยับตลอดช่วงที่เห็น */
+      .co-stage { animation: co-zoom linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      .co-art::after { animation: co-sheen linear both; animation-timeline: view(); animation-range: entry 60% cover 70%; }
+      .co-gel { animation: co-gel-float linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+      .g2 { --gy: 90%; }
+      .g3 { --gy: 140%; }
+    }
+  }
+  /* ผู้บริหาร 2 ท่าน: ตำแหน่งตรงกับภาพต้นฉบับ (% ของฉาก 1170x686) · เข้าฉากจากซ้าย/ขวาเมื่อเลื่อนถึง แล้วขยับเบาๆ ต่อเนื่อง
+     ขยับตามเมาส์บนจอใหญ่ (ฉากหลังกับคนขยับต่างระยะ ให้ดูมีมิติ) */
+  .co-stage { position: relative; }
+  .fd { position: absolute; bottom: 0; display: block; transform-origin: 50% 100%; }
+  .fd :global(img) { transform-origin: 50% 100%; }
+  .fl { left: 51.1%; width: 24.02%; z-index: 1; }
+  .fr { left: 66.58%; width: 32.22%; z-index: 2; }
+  .co-bg :global(img), .fd { translate: calc(var(--px, 0) * var(--k, -6px)) calc(var(--py, 0) * var(--k, -6px)); transition: translate .5s ease-out; }
+  /* มือถือ: ฉากแนวตั้ง 4:5 (company-bg-m3) จัดวางโลโก้ อาคาร และคนใหม่ให้ใหญ่ขึ้นราว 1.8 เท่า · ระยะห่างระหว่าง 2 ท่านคงสัดส่วนเดิม */
+  @media (max-width: 559px) {
+    .co-art { -webkit-mask-image: linear-gradient(180deg, transparent, #000 4%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 4%, #000 88%, transparent); }
+    .co-stage { aspect-ratio: 4 / 5; }
+    .co-bg :global(img) { aspect-ratio: 4 / 5; object-fit: cover; }
+    .fl { left: 7%; width: 43.9%; }
+    .fr { left: 35.3%; width: 58.9%; }
+    .g1 { left: 5%; top: 45%; } /* ไม่ให้เม็ดเจลบังโลโก้และป้ายอาคาร */
+  }
+  .fl { --k: 10px; }
+  .fr { --k: 16px; }
+  .rv-on [data-rv="duo"]:not(.in) { opacity: 1; }
+  .rv-on [data-rv="duo"] .fd { transition: opacity .9s ease var(--fd, 0s), transform 1.3s cubic-bezier(.16,.9,.25,1) var(--fd, 0s), translate .5s ease-out; }
+  .rv-on [data-rv="duo"] .fl { --fd: .15s; }
+  .rv-on [data-rv="duo"] .fr { --fd: .4s; }
+  .rv-on [data-rv="duo"]:not(.in) .fl { opacity: 0; transform: translateX(-38%) scale(.94); }
+  .rv-on [data-rv="duo"]:not(.in) .fr { opacity: 0; transform: translateX(34%) scale(.94); }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-q="low"]) .co-stage.in .fl :global(img) { animation: fd-sway 5.5s ease-in-out 1.5s infinite; }
+    :root:not([data-q="low"]) .co-stage.in .fr :global(img) { animation: fd-sway 6.5s ease-in-out 1.9s infinite reverse; }
+  }
+  @keyframes fd-sway { 0%, 100% { transform: none; } 30% { transform: translateY(-1.6%) rotate(.8deg); } 65% { transform: translateY(.4%) rotate(-.6deg); } }
+  @keyframes co-zoom { from { scale: 1.18; translate: 0 4%; } 45% { scale: 1.08; translate: 0 0; } to { scale: 1.08; translate: 0 -3.5%; } }
+  @keyframes co-sheen { 0% { opacity: 0; background-position: 100% 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; background-position: 0 0; } }
+  @keyframes co-gel-float { from { translate: 0 var(--gy, 180%); } to { translate: 0 calc(var(--gy, 180%) * -1.2); } }
+  @keyframes co-in { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
+  @keyframes box-in { from { opacity: 0; transform: translateY(80px) rotate(-10deg) scale(.9); } to { opacity: 1; transform: none; } }
+  @keyframes co-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+
+  /* ลูกเล่นตอนเลื่อนถึง (21 ธ.ค. 2569 ลูกค้าบอกว่ายังไม่เห็นความเคลื่อนไหว): เข้าฉากแบบเล่นตามเวลาเมื่อโผล่ในจอ ไม่ผูกกับระยะเลื่อน จึงเห็นชัด
+     + ความเคลื่อนไหวต่อเนื่องเบาๆ (กล่องลอย แสงวาบผ่านบัตรเป็นระยะ จุดสถานะ อย. กะพริบ มือถือแผงโยก) · ปิดเมื่อลดการเคลื่อนไหว · เครื่องระดับ low ไม่มีแบบต่อเนื่อง */
+  .rv-on [data-rv] { transition: opacity .8s cubic-bezier(.2,.8,.2,1) var(--d, 0s), transform 1s cubic-bezier(.2,.8,.2,1) var(--d, 0s), translate 1s cubic-bezier(.2,.8,.2,1) var(--d, 0s); }
+  .rv-on [data-rv]:not(.in) { opacity: 0; }
+  .rv-on [data-rv="up"]:not(.in) { transform: translateY(44px); }
+  .rv-on [data-rv="left"]:not(.in) { transform: translateX(-80px); }
+  .rv-on [data-rv="pop"]:not(.in) { transform: scale(.6) rotate(-4deg); }
+  .rv-on [data-rv="box"] { transition-duration: 1s, 1.3s, 1.3s; }
+  .rv-on [data-rv="box"]:not(.in) { transform: translate(-60px, 120px) rotate(-16deg) scale(.82); }
+  .rv-on [data-rv="card"] { transition-duration: .9s, 1.2s; }
+  .rv-on [data-rv="card"]:not(.in) { transform: perspective(1200px) translateY(90px) rotateX(24deg) scale(.94); }
+  .rv-on [data-rv="tilt"]:not(.in) { transform: rotate(-28deg) translate(-30px, 30px) scale(.8); }
+  .rv-on [data-rv="page"] { transition-duration: .9s, 1.2s; }
+  .rv-on [data-rv="page"]:not(.in) { transform: perspective(1400px) translateY(80px) rotateX(28deg); }
+  .rv-on [data-rv="page"] .fda-hand :global(img) { transition: transform 1.1s cubic-bezier(.2,.8,.2,1) .55s, opacity .6s ease .55s; }
+  .rv-on [data-rv="page"]:not(.in) .fda-hand :global(img) { transform: translateY(46%) rotate(6deg); opacity: 0; }
+  .rv-on [data-rv="page"] .fda-box :global(img) { transition: transform 1s cubic-bezier(.2,.8,.2,1) .35s, opacity .6s ease .35s; }
+  .rv-on [data-rv="page"]:not(.in) .fda-box :global(img) { transform: translateY(40%); opacity: 0; }
+  .rv-on .fda-h i { display: inline-block; transition: transform .5s cubic-bezier(.3,1.8,.5,1) .7s; }
+  .rv-on .fda-h:not(.in) i { transform: scale(0); }
+  /* บัตรตัวแทน: เอียงตามเมาส์ + แสงวาบวิ่งผ่านทุก 5 วินาที */
+  .cimg { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out; will-change: transform; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-q="low"]) .card.in .cimg::after { animation: card-shine 5s ease-in-out 1.2s infinite; }
+    :root:not([data-q="low"]) .boxes.in :global(img) { animation: box-float 6s ease-in-out 1.3s infinite; }
+    :root:not([data-q="low"]) .st i { position: relative; }
+    :root:not([data-q="low"]) .st i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(31 157 76 / .55); animation: st-pulse 2s ease-out infinite; }
+  }
+  @keyframes card-shine { 0% { translate: -110% 0; } 30%, 100% { translate: 110% 0; } }
+  @keyframes box-float { 50% { transform: translateY(-12px) rotate(-1.5deg); } }
+  @keyframes st-pulse { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(3.5); } }
+
+  /* ---------- ก่อนสั่งกับเรา (พื้นทอง) ---------- */
+  .gold { background: linear-gradient(180deg, #e8c78c 0%, #eed3a2 40%, #f3dfba 75%, #f6e7cc 100%); padding: 26px 14px 30px; }
+  .deal { display: grid; grid-template-columns: 37% 1fr; align-items: center; gap: 6px; }
+  .boxes { display: block; margin-left: -34px; width: calc(100% + 34px); filter: drop-shadow(0 14px 18px rgb(110 70 10 / .25)); }
+  .head { position: relative; z-index: 1; text-align: center; display: grid; justify-items: center; }
+  h2 { margin: 0; font-family: var(--font-heading); font-size: var(--size-h2); line-height: 1.1; color: #2b2622; font-weight: 800; letter-spacing: -.01em; }
+  .badge { margin: 6px 0 8px; padding: 3px 12px; border-radius: 4px; background: linear-gradient(90deg, #a8742a, #c99545); color: #fff; font-weight: 700; font-size: clamp(16px, 4.2vw, 20px); }
+  .lead { margin: 0 0 10px; font-size: 16px; line-height: 1.5; color: #3a3530; }
+  .code { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; max-width: 330px; padding: 8px 8px 8px 12px; background: #fff; border-radius: 14px; box-shadow: 0 3px 10px rgb(110 70 10 / .14); }
+  .code span { display: grid; text-align: left; }
+  .code small { font-size: 16px; color: #6b665d; }
+  .code b { font-size: clamp(20px, 5.9vw, 34px); line-height: 1.05; color: #2b2622; letter-spacing: .02em; font-weight: 800; }
+  .code button { flex: none; min-height: 36px; padding: 0 10px; border-radius: 9px; border: 1.5px solid #2b2622; background: #fff; font: inherit; font-size: 16px; font-weight: 700; color: #2b2622; cursor: pointer; }
+  .code button:active { transform: scale(.96); }
+  .pill.blue { margin-top: 10px; min-height: 40px; padding: 0 16px; background: var(--blue); color: #fff; font-size: 16px; border-radius: 8px; }
+  .vf { width: 100%; max-width: 330px; margin-top: 10px; padding: 12px; background: #fff; border-radius: 14px; box-shadow: 0 3px 10px rgb(110 70 10 / .14); text-align: left; scroll-margin-top: 140px; }
+  .vf label { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; color: #2b2622; }
+  .vrow { display: flex; gap: 6px; }
+  .vrow input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1.5px solid #d9cfbd; border-radius: 10px; font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .02em; color: #2b2622; background: #fbf8f2; }
+  .vrow input::placeholder { letter-spacing: 0; font-weight: 400; font-size: 16px; color: #9a9388; }
+  .vrow input:focus { outline: none; border-color: #a8742a; box-shadow: 0 0 0 3px rgb(168 116 42 / .2); background: #fff; }
+  .vrow button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2b2622; color: #fff; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+  .vrow button:active { transform: scale(.96); }
+  .vres > div, .vres .empty { margin-top: 10px; padding: 12px; border-radius: 10px; font-size: 16px; line-height: 1.5; animation: v-in .25s ease-out; }
+  .vres .ok { background: #ecf8ef; border: 1px solid #b7e2c2; }
+  .vres .no { background: #fff6e6; border: 1px solid #f0d199; }
+  .vres .empty { margin: 8px 0 0; padding: 0; color: var(--red); }
+  .vres p { margin: 0; }
+  .vt { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+  .vt i { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; font-style: normal; font-size: 16px; color: #fff; }
+  .ok .vt { color: #17733a; } .ok .vt i { background: #1f9d4c; }
+  .no .vt { color: #8a5a00; margin-bottom: 6px; } .no .vt i { background: #d98b00; }
+  .no .vt b { font-weight: 600; word-break: break-all; }
+  .vres dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0 0; }
+  .vres dt { color: #5f6b62; }
+  .vres dd { margin: 0; color: #2b2622; }
+  .vacts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px !important; }
+  .chs { margin-top: 10px; padding: 0; border: 0; font-size: 16px; color: #5f6b62; }
+  .chs summary { cursor: pointer; font-weight: 600; min-height: 0; }
+  .chs ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+  .chs li { display: flex; gap: 8px; }
+  .chs li span { min-width: 64px; }
+  .chs a { color: var(--blue); font-weight: 600; word-break: break-all; }
+  .vlink { display: inline-block; margin-top: 8px; font-weight: 700; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  @keyframes v-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .vres > div { animation: none; } }
+  .hint { margin: 6px 0 0; font-size: 16px; color: #3a3530; }
+  .page { margin-top: 8px; font-size: 16px; font-weight: 700; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- เอกสารยืนยันตัวแทน: บัตรตัวแทน | คลิปจากทีมรีไลฟ์ (แผ่นสีขาว 2 แผ่น ภาพบนสุดสัดส่วนเท่ากัน) ---------- */
+  .proof { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 26px auto 0; max-width: 380px; align-items: stretch; }
+  .proof-h { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: 16px; font-weight: 700; color: #7a5a22; }
+  .proof-h::before, .proof-h::after { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .45; }
+  .card { margin: 0; padding: 10px; background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgb(110 70 10 / .16); display: flex; flex-direction: column; }
+  .card :global(img) { border-radius: 8px; }
+  .cimg, .vimg { aspect-ratio: 480 / 276; }
+  .cimg :global(img), .vimg :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .card figcaption { display: grid; gap: 8px; align-content: start; margin-top: 12px; padding: 0 2px; font-size: 16px; color: #3a3530; flex: 1; }
+  .holder b { color: #2b2622; }
+  .letter { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+  .letter:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+  .letter u { color: var(--blue); font-weight: 600; text-underline-offset: 3px; }
+  .ltr { flex: none; width: 40px; rotate: -4deg; }
+  .ltr :global(img) { border-radius: 2px; box-shadow: 0 1px 4px rgb(0 0 0 / .2); }
+  .letter > span { display: grid; font-size: 16px; color: #6b665d; line-height: 1.35; }
+  .letter b { color: var(--red); font-size: 16px; }
+  .note { margin-top: auto; padding-top: 8px; border-top: 1px solid #eee7da; font-size: 15px; line-height: 1.45; color: #6b665d; }
+  /* แผ่นคลิป: ภาพปกคลิปจากดีไซน์ · ยังไม่มีคลิป = ภาพหม่นลงนิดหนึ่ง + ป้าย "คลิปเร็วๆ นี้" ทับปุ่มเล่นที่อยู่ในภาพ */
+  .vimg { position: relative; display: block; overflow: hidden; border-radius: 10px; background: #2b2622; }
+  a.vimg:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  a.vimg :global(img) { transition: scale .4s ease; }
+  a.vimg:hover :global(img) { scale: 1.03; }
+  .soon :global(img) { filter: blur(2px) brightness(.78) saturate(.9); scale: 1.06; }
+  .chip { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 9px; min-height: 56px; padding: 0 22px; border-radius: 99px; background: rgb(24 19 15 / .82); color: #fff; font-size: 18px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 18px rgb(0 0 0 / .3); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: #f2b84b; box-shadow: 0 0 0 4px rgb(242 184 75 / .25); }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-q="low"]) .clip.in .chip i { position: relative; }
+    :root:not([data-q="low"]) .clip.in .chip i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(242 184 75 / .4); animation: chip-dot 1.8s ease-in-out infinite; }
+  }
+  @keyframes chip-dot { 0%, 100% { opacity: 1; transform: scale(1.9); } 50% { opacity: 0; transform: scale(2.55); } }
+  .ct { font-size: 18px; color: #2b2622; }
+  .cs { font-size: 16px; line-height: 1.45; color: #6b665d; }
+  .clip .vlink { margin-top: 2px; justify-self: start; font-size: 16px; }
+  .cimg { position: relative; display: block; overflow: hidden; border-radius: 10px; }
+  /* แสงวาบผ่านบัตร (เหมือนบัตรจริงสะท้อนแสง) */
+  .cimg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .45) 48%, transparent 60%); translate: -110% 0; pointer-events: none; }
+
+  /* ---------- สินค้ามี อย. ---------- */
+  /* มือถือ: หัวข้อ → ปุ่ม → ภาพหน้า อย. → ตาราง · คอม: ข้อความ+ตารางซ้าย ภาพขวา (grid-template-areas) */
+  .fda-wrap { margin-top: 28px; display: grid; grid-template-areas: "h" "pill" "art"; justify-items: center; text-align: center; }
+  .fda-h { grid-area: h; }
+  .fda-h i { font-style: normal; color: var(--red); }
+  .vf.fv { grid-area: pill; max-width: 420px; margin-top: 12px; scroll-margin-top: 140px; }
+  .fv .fill .num { white-space: nowrap; }
+  .fv .fill { display: block; margin-top: 8px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 16px; color: #8a5a1a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+  .fv .fsrc { margin-top: 8px; font-size: 15px; color: #5f6b62; }
+  .fv .vacts { margin-top: 6px; }
+  .fv .cp { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+  .fv .chs { margin-top: 10px; font-size: 16px; }
+  .fv .chs summary { font-weight: 700; color: #8a5a1a; cursor: pointer; }
+  .fv .steps { margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 4px; line-height: 1.5; }
+  .fv .steps li { display: list-item; }
+  .fv .steps small { display: block; color: #6b665d; }
+  .fv .other { margin: 6px 0 0; color: #6b665d; }
+  /* ฐานล่างของภาพ = หน้า อย. เต็มความกว้าง · กล่อง (ซ้าย) กับมือ (ขวา) ยืนอยู่หลังขอบบนของหน้า อย. กว้างรวมเกือบเท่าหน้า อย. */
+  .fda-art { grid-area: art; position: relative; width: 100%; margin-top: 26px; padding-top: 57%; }
+  .fda-open { position: relative; z-index: 3; display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: center; cursor: zoom-in; }
+  .fda-open:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 12px; }
+  .fda-open u { display: inline-block; padding: 14px 8px 6px; font-size: 16px; font-weight: 600; color: var(--blue); text-underline-offset: 3px; }
+  .fda-page { display: block; border-radius: 12px; overflow: hidden; box-shadow: 0 -10px 26px -8px rgb(70 40 10 / .3), 0 18px 40px -18px rgb(70 40 10 / .5); }
+  .fda-hand { position: absolute; z-index: 2; left: 42%; top: 0; width: 62%; filter: drop-shadow(-6px 10px 16px rgb(70 40 10 / .3)); animation: fda-float 6s ease-in-out infinite; transform-origin: 40% 100%; }
+  .fda-box { position: absolute; z-index: 1; left: 3%; top: 0; margin-top: 17.2%; width: 56%; filter: drop-shadow(0 8px 16px rgb(70 40 10 / .24)); }
+  .fda-box :global(img), .fda-hand :global(img) { display: block; width: 100%; height: auto; }
+  @keyframes fda-float { 50% { rotate: -1.6deg; } }
+  @media (prefers-reduced-motion: reduce) { .fda-hand { animation: none; } }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #17733a; }
+  .st i { width: 8px; height: 8px; border-radius: 50%; background: #1f9d4c; box-shadow: 0 0 0 4px rgb(31 157 76 / .18); }
+
+  @media (max-width: 374px) {
+    .deal { grid-template-columns: 34% 1fr; }
+    .code b { font-size: 20px; }
+  }
+
+  /* มือถือ: เรียงเป็นคอลัมน์เดียวทั้งหมด (กล่อง → หัวข้อ → รหัส → บัตรตัวแทน → คลิป → อย.) ไม่บีบบัตรกับคลิปไว้ข้างกัน */
+  @media (max-width: 719px) {
+    .gold { padding: 8px 16px 36px; }
+    .deal { grid-template-columns: 1fr; gap: 0; justify-items: center; }
+    .boxes { width: min(74%, 290px); margin: 0 auto -6px; }
+    .head { width: 100%; }
+    h2 { font-size: var(--size-h2); }
+    .badge { margin: 8px 0 10px; }
+    .lead { max-width: 34ch; margin-bottom: 14px; font-size: 16px; text-wrap: balance; }
+    .code { max-width: 340px; padding: 10px 10px 10px 16px; }
+    .vf { max-width: 340px; }
+    .code b { font-size: clamp(26px, 8vw, 32px); }
+    .code button { min-height: 42px; padding: 0 14px; font-size: 16px; }
+    .page { margin-top: 12px; font-size: 16px; }
+    .fda-h { font-size: var(--size-h2); }
+  }
+
+  /* แท็บเล็ต: ข้อความบริษัทวางบนรูป ฝั่งซ้ายใต้โลโก้ · ส่วนอื่นกว้างสุด 720px */
+  @media (min-width: 720px) {
+    .co { max-width: 1280px; margin-inline: auto; }
+    .co-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent); mask-composite: intersect; }
+    /* ภาพกล่องสินค้ายื่นขึ้นไปทับขอบล่างของภาพบริษัท (ตามไฟล์ดีไซน์) ทำให้สองส่วนต่อกันเป็นชิ้นเดียว */
+    .deal { position: relative; z-index: 1; }
+    .boxes { translate: 0 -30%; }
+    .co-txt { position: absolute; left: 8.6%; top: 37%; width: 40%; padding: 0; text-align: left; }
+    .co-txt p { margin: 0; max-width: none; font-size: clamp(16px, 1.9cqw, 22px); }
+    .gold { padding: 16px 24px var(--sec-y, 72px); }
+    .deal, .proof, .fda-wrap { max-width: 720px; margin-inline: auto; }
+    .boxes { margin-left: 0; width: 100%; }
+    .proof { grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 32px; }
+    .card figcaption { font-size: 16px; }
+    .letter > span { font-size: 16px; }
+    .letter b { font-size: 18px; }
+    .lead { font-size: 18px; max-width: 36ch; }
+    .code small { font-size: 16px; }
+    .code button { min-height: 44px; padding: 0 16px; font-size: 18px; }
+    .page, .hint { font-size: 16px; }
+  }
+
+  /* คอม: กล่องซ้าย | หัวข้อ + รหัส + ช่องเช็กขวา → บัตรตัวแทนเป็นแผงแนวนอน (รูปบัตร | หนังสือแต่งตั้ง) → อย. ข้อความ+ตารางซ้าย ภาพขวา */
+  @media (min-width: 1024px) {
+    .gold { padding: 24px 32px var(--sec-y, 88px); }
+    .deal { max-width: 1040px; grid-template-columns: 1fr 1.1fr; gap: 40px; }
+    .boxes { width: 86%; justify-self: center; }
+    .lead { font-size: 18px; }
+    .proof { max-width: 1040px; gap: 28px; margin-top: 44px; }
+    .proof-h { font-size: 16px; }
+    .card { padding: 14px; border-radius: 22px; }
+    .card :global(img), .cimg, .vimg { border-radius: 12px; }
+    .card figcaption { margin-top: 16px; padding: 0 8px 6px; gap: 12px; font-size: 18px; }
+    .letter { gap: 14px; }
+    .ltr { width: 56px; }
+    .ltr :global(img) { border-radius: 3px; box-shadow: 0 6px 16px rgb(0 0 0 / .18); }
+    .letter > span { font-size: 18px; }
+    .letter b { font-size: 18px; }
+    .note { padding-top: 12px; font-size: 16px; }
+    .chip { min-height: 64px; padding: 0 28px; font-size: 18px; }
+    .ct { font-size: 18px; }
+    .cs { font-size: 16px; }
+    .clip .vlink { font-size: 18px; }
+    .fda-wrap { max-width: 1040px; margin-top: 64px; grid-template-columns: 370px 1fr; column-gap: 40px; grid-template-areas: "h art" "pill art"; grid-template-rows: auto 1fr; justify-items: start; text-align: left; align-items: start; }
+    .fda-h { font-size: 46px; margin: 130px 0 16px; }
+    .fda-art { align-self: start; margin-top: 0; }
+  }
+  @media (max-width: 319px) { .code { padding-left: 10px; } .code b { font-size: 18px; } .code button { padding: 0 8px; } }
+</style>
