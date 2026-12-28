@@ -14,7 +14,7 @@ const VH = 2 * 20 * Math.tan((15 * Math.PI) / 180), CAMZ = 20;
 type G = 'rbc' | 'ldl' | 'hdl' | 'tg';
 type P = { g: G; i: number; x: number; y: number; z: number; s: number; v: number; rx: number; ry: number; rz: number; wx: number; wy: number; wz: number; ph: number; stick?: number; tx?: number; ty?: number; tz?: number; sx?: number; sy?: number; sr?: number; gone?: number };
 
-export function createBloodFlat(canvas: HTMLCanvasElement, opt: { mobile: boolean; strong: boolean; still: boolean; onFocus?: (x: number, y: number, r: number, on: boolean) => void }) {
+export function createBloodFlat(canvas: HTMLCanvasElement, opt: { mobile: boolean; strong: boolean; still: boolean; agent?: 'oil' | 'drug'; onFocus?: (x: number, y: number, r: number, on: boolean) => void }) {
   const { mobile, still } = opt;
   const c = canvas.getContext('2d')!;
   const img = new Image(); img.decoding = 'async'; img.src = ATLAS;
@@ -66,7 +66,8 @@ export function createBloodFlat(canvas: HTMLCanvasElement, opt: { mobile: boolea
   const drop = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
     const g = cv.getContext('2d')!, gr = g.createRadialGradient(24, 22, 1, 32, 32, 31);
-    gr.addColorStop(0, 'rgba(255,200,60,.16)'); gr.addColorStop(0.62, 'rgba(255,200,50,.3)'); gr.addColorStop(0.86, 'rgba(255,225,110,.85)'); gr.addColorStop(0.97, 'rgba(255,190,40,.7)'); gr.addColorStop(1, 'rgba(255,170,0,0)');
+    const [c0, c1, c2] = opt.agent === 'drug' ? ['70,140,255', '200,235,255', '120,180,255'] : ['255,200,60', '255,225,110', '255,190,40'];
+    gr.addColorStop(0, `rgba(${c0},.16)`); gr.addColorStop(0.62, `rgba(${c0},.3)`); gr.addColorStop(0.86, `rgba(${c1},.85)`); gr.addColorStop(0.97, `rgba(${c2},.7)`); gr.addColorStop(1, `rgba(${c2},0)`);
     g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 31, 0, 6.283); g.fill();
     const hl = g.createRadialGradient(22, 19, 0, 22, 19, 9); hl.addColorStop(0, 'rgba(255,255,255,.95)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = hl; g.beginPath(); g.arc(22, 19, 9, 0, 6.283); g.fill();

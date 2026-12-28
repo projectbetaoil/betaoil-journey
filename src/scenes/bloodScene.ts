@@ -109,7 +109,7 @@ export function renderSprites() {
   return canvas.toDataURL('image/png');
 }
 
-export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boolean; strong: boolean; still: boolean; onFocus?: (x: number, y: number, r: number, on: boolean) => void }) {
+export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boolean; strong: boolean; still: boolean; agent?: 'oil' | 'drug'; onFocus?: (x: number, y: number, r: number, on: boolean) => void }) {
   const { mobile, still } = opt;
   // mobile = จอแคบ (จัดวาง/ขนาดจุดแตะ) · P = จำนวนอนุภาคและความหนักตามเครื่อง (bloodProfile ใน bloodPlaque.ts)
   const P = bloodProfile(mobile, opt.strong), lite = P.lite;
@@ -161,16 +161,20 @@ export function createBloodScene(canvas: HTMLCanvasElement, opt: { mobile: boole
   // ให้อ่านออกว่าเป็น "น้ำมัน" ไม่ใช่เม็ดไขมันทึบแบบ LDL (สีส้มทึบ)
   const oilMat = new ShaderMaterial({
     transparent: true, depthWrite: false,
+    // agent 'drug' = หน้าอธิบายยาของแพทย์ (ไม่ใช่สินค้า): สีฟ้าขาว ให้ไม่เหมือนน้ำมันเบต้าออยล์
+    uniforms: opt.agent === 'drug'
+      ? { uA: { value: new Color(0.25, 0.55, 1) }, uB: { value: new Color(0.78, 0.93, 1) }, uC: { value: new Color(0.88, 0.96, 1) } }
+      : { uA: { value: new Color(1, 0.74, 0.12) }, uB: { value: new Color(1, 0.93, 0.45) }, uC: { value: new Color(1, 0.95, 0.6) } },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main(){ vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.);
         vN = normalize(normalMatrix * mat3(instanceMatrix) * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform vec3 uA, uB, uC; varying vec3 vN; varying vec3 vV;
       void main(){ vec3 n = normalize(vN), v = normalize(vV);
         float f = 1. - max(dot(n, v), 0.), rim = pow(f, 2.2);
         float sp = pow(max(dot(n, normalize(vec3(-.35, .55, .75) + v)), 0.), 70.) * 1.6;
         float ca = pow(max(dot(n, normalize(vec3(.35, -.55, .75))), 0.), 5.) * (1. - rim);
-        vec3 col = mix(vec3(1., .74, .12), vec3(1., .93, .45), rim);
-        col = mix(col, vec3(1., .95, .6), ca * .6); col = mix(col, vec3(1.), min(sp, 1.));
+        vec3 col = mix(uA, uB, rim);
+        col = mix(col, uC, ca * .6); col = mix(col, vec3(1.), min(sp, 1.));
         float a = .16 + .7 * rim + ca * .45 + sp;
         gl_FragColor = vec4(col, min(a, .95)); }`,
   });

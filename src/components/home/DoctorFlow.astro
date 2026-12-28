@@ -1,0 +1,203 @@
+---
+// หน้าอธิบายแยก (เจ้าของงานเลือก 28 ธ.ค. 2569): ยาลดไขมันที่แพทย์สั่ง ไหลไปตามเลือด แล้ว LDL ในเลือดค่อยๆ ลดลง
+// ⚠ อยู่นอก journey สินค้า: ไม่มีเม็ด/น้ำมันเบต้าออยล์ ไม่มีชื่อสินค้า ไม่ลิงก์ไปหน้าสินค้า (ไม่ให้คนดูคิดว่าเป็นผลของสินค้า)
+// ข้อมูลทางการแพทย์: ยากลุ่มสแตตินลดการสร้างคอเลสเตอรอลที่ตับ ตับจึงดึง LDL ออกจากเลือดมากขึ้น
+//   คราบที่ผนังยุบได้น้อยและช้า จึงไม่แสดงคราบหาย (ภาพไม่มีคราบที่ผนังเลย)
+//   ที่มา: Cleveland Clinic https://my.clevelandclinic.org/health/drugs/22282-statins · https://health.clevelandclinic.org/can-statins-actually-reverse-plaque-buildup
+// ฉาก/สคริปต์ชุดเดียวกับ BloodFlow.astro (agent: 'drug' = อนุภาคสีฟ้าขาว)
+import Pic from '@/components/ui/Pic.astro';
+const caps = [
+  { key: 'enter', title: 'ไขมันเลว LDL ลอยอยู่ในเลือด', text: 'ภาพจำลองเพื่ออธิบาย' },
+  { key: 'drug', title: 'ยาลดไขมันที่แพทย์สั่ง', text: 'ทานแล้วตัวยาไปตามกระแสเลือด · ภาพจำลอง' },
+  { key: 'liver', title: 'LDL ในเลือดค่อยๆ ลดลง', text: 'ยาช่วยให้ตับดึงไขมันเลว LDL ออกจากเลือดได้มากขึ้น · ภาพจำลอง ผลแต่ละคนต่างกัน' },
+];
+---
+<section class="flow" data-flow aria-labelledby="flow-h">
+  <h2 id="flow-h" class="sr">ยาลดไขมันที่แพทย์สั่งทำงานอย่างไร</h2>
+  <div class="track">
+  <div class="pin">
+    <div class="band">
+      <Pic dir="design/flow" name="vessel" w={900} h={506} sizes="100vw" alt="ภาพจำลองเส้นเลือด" class="vessel" />
+      <canvas class="c2" aria-hidden="true"></canvas>
+      <canvas class="c3" aria-hidden="true"></canvas>
+    </div>
+    <div class="caps">
+      {caps.map((c) => (<div class="cap" data-c={c.key}><b>{c.title}</b><span>{c.text}</span></div>))}
+    </div>
+  </div>
+  </div>
+  <div class="after">
+    <div class="care"><b>สำคัญ</b><ul>
+      <li>ทานยาตามที่แพทย์สั่ง อย่าหยุดหรือลดยาเอง</li>
+      <li>ไปตรวจเลือดตามนัด ให้แพทย์ดูผลและปรับยา</li>
+      <li>ถ้าจะทานอาหารเสริมใดๆ คู่กับยา ปรึกษาแพทย์หรือเภสัชกรก่อน</li>
+    </ul></div>
+    <p class="fnote">ภาพจำลองเพื่ออธิบายการทำงานของยาลดไขมันโดยทั่วไป ไม่ใช่ข้อมูลของผลิตภัณฑ์ใด และไม่ใช่คำแนะนำทางการแพทย์</p>
+  </div>
+</section>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .flow { background: #000; color: #fff; }
+
+  /* ===== ภาพนิ่ง (ค่าเริ่มต้น: ลดการเคลื่อนไหว / เครื่องสเปกต่ำ / ก่อนสคริปต์ทำงาน) ===== */
+  .pin { position: relative; }
+  .band { position: relative; height: clamp(300px, 46vw, 660px); overflow: hidden; }
+  .band canvas, .vessel, .vessel :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .c3 { opacity: 0; transition: opacity .8s; }
+  .c2 { transition: opacity .8s; }
+  .band.gl .c3 { opacity: 1; } .band.gl .c2 { opacity: 0; }
+  /* ขอบบน-ล่างของภาพมืดลง ให้ฉาก 3D ลอยเด่นและกลืนกับพื้นดำ */
+  .band::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(#000 0, #0000 14%, #0000 86%, #000 100%), radial-gradient(120% 90% at 50% 50%, #0000 55%, #0008 100%); }
+  /* สายน้ำมัน: กว้างเต็มภาพ อยู่กลางเส้นเลือด */
+  .caps { display: grid; gap: 10px; max-width: 640px; margin: 0 auto; padding: 18px 16px 0; text-align: left; }
+  .cap { padding: 14px 18px 16px; border-radius: 18px; background: linear-gradient(160deg, #1d0d0d, #0b0b0b); border: 1px solid #ffffff22; }
+  .cap b { display: block; font-size: clamp(20px, 5vw, 28px); line-height: 1.35; color: #ffd9a0; }
+  .cap span { display: block; margin-top: 2px; font-size: 16px; line-height: 1.5; color: #e6e6e6; }
+  .oils { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .oils i { font-style: normal; padding: 4px 10px; border-radius: 999px; background: #ffd04a1f; border: 1px solid #ffd04a55; color: #ffe2a8; font-size: 16px; font-weight: 600; }
+  .after { max-width: 640px; margin: 0 auto; padding: 14px 16px 56px; text-align: left; }
+  .care { padding: 14px 18px 16px; border-radius: 18px; background: #ffffff0d; border: 1px solid #ffffff1f; }
+  .care b { display: block; font-size: 18px; color: #ffd9a0; }
+  .care p { margin: 4px 0; font-size: 16px; line-height: 1.55; }
+  .care ul { margin: 6px 0 4px; padding: 8px 12px 8px 28px; border-radius: 10px; background: #ffffff10; font-size: 16px; line-height: 1.5; color: #e9e9e9; }
+  .care li::marker { color: #ffd04a; }
+  .care a { display: inline-block; margin-top: 6px; font-size: 16px; color: #ffe28a; text-underline-offset: 3px; }
+  .fnote { font-size: 15px; opacity: .6; margin: 0; padding: 10px 4px 0; text-align: center; }
+
+  /* ===== เลื่อนแล้วขยับ (สคริปต์ใส่ .anim) ===== */
+  .anim .track { height: 440svh; }
+  @media (pointer: coarse) { .anim .track { height: calc(var(--vh, 1vh) * 560); } } /* จอสัมผัส: ปัดนิ้วแล้วฉากเดินช้าลง */
+  .anim .pin { position: sticky; top: var(--hdr, 0px); height: calc(100svh - var(--hdr, 0px)); overflow: hidden; }
+  .anim .band { position: absolute; left: 0; right: 0; top: 50%; height: min(66%, 150vw); translate: 0 -50%; }
+  @media (min-aspect-ratio: 1/1) and (min-width: 720px) { .anim .band { top: 0; height: 100%; translate: none; } }
+  .anim .caps { position: absolute; left: 0; right: 0; top: 14px; z-index: 5; display: block; padding: 0; max-width: none; pointer-events: none; }
+  .anim .cap { position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); text-align: center; background: #000000c4; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
+  .anim .cap.on { opacity: 1; transform: none; }
+  .anim .oils { justify-content: center; }
+  @media (min-aspect-ratio: 1/1) and (min-width: 720px) {
+    .anim .caps { top: auto; bottom: 0; height: 100%; }
+    /* ข้อความอยู่ล่างกลางจอ ไม่ทับสายน้ำมันที่ไหลกลางเส้นเลือด */
+    .anim .cap { top: auto; bottom: calc(4% + 64px); max-width: min(70%, 760px); padding: 14px 26px 16px; } /* 64px = แถบปุ่มถาม/ซื้อเลยด้านล่างจอ */
+    .anim .cap b { font-size: clamp(26px, 2.6vw, 42px); }
+    .anim .cap span { font-size: 18px; }
+  }
+</style>
+
+<script>
+  import type { Mode } from '@/scenes/bloodScene';
+  import { isLow, isHigh, guardBuild, onTier } from '@/lib/quality';
+  import { scrollIdle } from '@/lib/scroll-idle';
+  import { calm, syncHeaderVar, headerH } from '@/lib/motion';
+  const sec = document.querySelector<HTMLElement>('[data-flow]');
+  const band = sec?.querySelector<HTMLElement>('.band');
+  if (sec && band) {
+    const still = calm();
+    const hasClaim = true;
+    type Scene = { setMode(m: Mode, idx?: number): void; story(st: { share: number; ring: boolean; clear?: number; clearH?: number }): void; start(): void; stop(): void };
+    let scene: Scene | null = null, anim: Scene | null = null, visible = false;
+    let share = 1, clear = -1, clearH = 0.2;
+    let kick = () => {}; // โหมดเลื่อนจอแทนที่ด้วยตัวที่ขยับฉาก (ภาพนิ่งไม่ต้องทำอะไร)
+    const apply = (sc: Scene) => { sc.story({ share, ring: false, clear, clearH }); sc.setMode('ldl', -1); };
+    const setShare = (v: number) => { if (Math.abs(v - share) < 0.01) return; share = v; if (scene) apply(scene); };
+    // หัวสายน้ำมัน (สัดส่วนความกว้างจอ): ไขมันเลวที่ลอยอยู่ในแนวสายน้ำมันหลังหัวน้ำมันสลายหายไป
+    const setClear = (v: number) => { if (Math.abs(v - clear) < 0.004) return; clear = v; if (scene) apply(scene); };
+
+    // ----- เส้นเลือด: เริ่มด้วยฉากสำรอง (canvas 2D) ทันที แล้วค่อยสลับเป็น 3D ถ้าเครื่องไหว -----
+    const mobile = innerWidth < 760;
+    const boot = async () => {
+      const { createBloodFlat } = await import('@/scenes/bloodFlat');
+      const flat = createBloodFlat(band.querySelector<HTMLCanvasElement>('.c2')!, { mobile, strong: isHigh(), still, agent: 'drug' });
+      apply(flat); scene = flat; anim = flat; band.classList.add('flat');
+      if (visible) flat.start();
+      const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+      // เครื่องระดับ low/mid / ประหยัดเน็ต / ไม่มี WebGL2 ใช้ฉากสำรองต่อ (หน้าตาเหมือนกัน ไม่ต้องโหลด three.js)
+      let gl = isHigh() && !n.connection?.saveData && (n.deviceMemory ?? 8) >= 2;
+      try { const c = gl ? document.createElement('canvas').getContext('webgl2') : null; gl = !!c; c?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { gl = false; }
+      if (!gl) return;
+      try {
+        // สร้างฉาก 3D ตอนผู้ใช้หยุดเลื่อนเท่านั้น (สร้างระหว่างเลื่อน = จอค้าง)
+        const [{ createBloodScene }] = await Promise.all([import('@/scenes/bloodScene'), scrollIdle()]);
+        if (isLow()) return;
+        const s3 = await guardBuild(async () => {
+          const s = createBloodScene(band.querySelector<HTMLCanvasElement>('.c3')!, { mobile, strong: isHigh(), still, agent: 'drug' });
+          await Promise.race([s.ready, new Promise((r) => setTimeout(r, 4000))]);
+          return s;
+        });
+        if (isLow()) { s3.dispose(); return; }
+        apply(s3); s3.adopt(flat.state()); // รับช่วงสัดส่วน LDL/สีต่อจากฉากสำรอง ไม่เริ่มใหม่
+        flat.stop(); scene = s3; anim = s3; band.classList.add('gl');
+        if (visible) s3.start();
+        onTier((q) => {
+          if (q !== 'low' || scene !== s3) return;
+          s3.dispose(); apply(flat); scene = flat; anim = flat; band.classList.remove('gl');
+          if (visible) flat.start();
+        });
+      } catch { /* ใช้ฉากสำรองต่อ */ }
+    };
+    let booted = false;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !booted) { booted = true; boot(); } }, { rootMargin: '60% 0px' }).observe(sec);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting; sec.classList.toggle('live', visible);
+      if (visible) anim?.start(); else anim?.stop();
+      if (visible) kick();
+    }).observe(band);
+
+    // ----- น้ำมัน: หยดน้ำมันสีทองใสอยู่ในฉากเส้นเลือดเอง (bloodScene.ts / bloodFlat.ts) ไหลเข้ามาตามหัวน้ำมัน -----
+    // 28 ธ.ค. เดิมเป็นภาพเรียงเฟรมวางทับฉาก เจ้าของงานว่า "ดูไม่เข้ากันเลย"
+    clearH = 0.2; // LDL ที่ลอยอยู่แถวกลางช่องเลือดหลังหัวน้ำมันค่อยๆ หาย · ที่เหลือลดลงตอนขั้นสรรพคุณ
+    // หัวน้ำมัน (สัดส่วนความกว้างจอ): เร็วตอนแรกแล้วค่อยๆ ช้าลง
+    const frontAt = (t: number) => (1 - (1 - t) ** 2) * 1.15 - 0.05;
+
+    if (still) {
+      // ภาพนิ่ง: สายน้ำมันเต็มเส้น
+      new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); clear = 1.2; if (scene) apply(scene); }, { rootMargin: '60% 0px' }).observe(band);
+    } else {
+      syncHeaderVar();
+      sec.classList.add('anim');
+      const track = sec.querySelector<HTMLElement>('.track')!, pin = sec.querySelector<HTMLElement>('.pin')!;
+      const caps = [...sec.querySelectorAll<HTMLElement>('.cap')];
+      const clamp = (v: number) => (v > 0 ? (v < 1 ? v : 1) : 0);
+      const span = (a: number, b: number, v: number) => clamp((v - a) / (b - a));
+      // ช่วงข้อความ (สัดส่วนการเลื่อน): ไม่มีขั้นสรรพคุณ = ขั้นน้ำมัน 3 ชนิดค้างถึงท้าย
+      const RANGE: Record<string, [number, number]> = { enter: [0, 0.18], drug: [0.16, 0.6], liver: [0.62, 1.01] };
+      const POUR_AT: [number, number] = [0.14, 0.56]; // ช่วงเลื่อนยาวขึ้น = น้ำมันค่อยๆ ไหล ไม่พุ่งเร็ว
+      const M = { h: 1 };
+      const measure = () => { M.h = pin.clientHeight || 1; };
+      const S = { p: 0 };
+      let cap = '';
+      const draw = () => {
+        const p = S.p;
+        // 1) น้ำมันไหลเข้ามาจากซ้ายตามการเลื่อน · ไหลถึงขวาแล้วไหลต่อเนื่องเอง (ในฉาก)
+        const fp = span(POUR_AT[0], POUR_AT[1], p);
+        setClear(fp <= 0 ? -1 : fp >= 1 ? 1.2 : frontAt(fp));
+        // 2) ไขมันเลวที่ลอยอยู่ค่อยๆ น้อยลง (เฉพาะเมื่อมีข้อความสรรพคุณ) · คราบที่ผนังคงเดิม
+        setShare(hasClaim ? 1 - 0.75 * span(0.62, 0.86, p) : 1);
+        let c = '';
+        for (const k in RANGE) { const [a, b] = RANGE[k]; if (p >= a && p < b) c = k; }
+        if (c !== cap) { caps.forEach((el) => el.classList.toggle('on', el.dataset.c === c)); cap = c; }
+      };
+      measure(); draw();
+      new ResizeObserver(() => { measure(); kick(); }).observe(pin);
+      // ตำแหน่งวัดสดทุกเฟรมที่เลื่อน (เหมือน SwallowScene): ส่วนบนของหน้ายังยืดหดได้ตอนรูปทยอยโหลด
+      let raf = 0, last = 0;
+      const step = (now: number) => {
+        const hdr = headerH(), rr = track.getBoundingClientRect();
+        const p = clamp((hdr - rr.top) / Math.max(1, rr.height - M.h));
+        const k = 1 - Math.exp(-(last ? Math.min(now - last, 100) : 16) / 110);
+        last = now;
+        S.p = Math.abs(p - S.p) < 0.0004 ? p : S.p + (p - S.p) * k;
+        draw();
+        raf = S.p !== p ? requestAnimationFrame(step) : 0;
+        if (!raf) last = 0;
+      };
+      kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+      const near = new IntersectionObserver(([e]) => {
+        removeEventListener('scroll', kick);
+        if (e.isIntersecting) addEventListener('scroll', kick, { passive: true });
+        kick();
+      }, { rootMargin: '60% 0px' });
+      near.observe(sec);
+    }
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+// หน้าแยก: ยาลดไขมันที่แพทย์สั่ง (ไม่เกี่ยวกับ journey สินค้า · ไม่มีลิงก์ไปมาจากหน้า journey)
+import Journey from '@/layouts/Journey.astro';
+import DoctorFlow from '@/components/home/DoctorFlow.astro';
+---
+<Journey title="ยาลดไขมันทำงานอย่างไร · ทดลอง">
+  <div class="intro"><b>ยาลดไขมันที่แพทย์สั่ง ทำงานอย่างไร</b><span>เลื่อนลงเพื่อดูฉาก · เว็บทดลอง</span></div>
+  <DoctorFlow />
+</Journey>
+<style>
+  .intro { display: grid; place-items: center; gap: 4px; min-height: 40svh; padding: 0 16px; background: var(--cv, #fbf6ec); color: #3b2a16; text-align: center; }
+  .intro b { font-size: 28px; } .intro span { font-size: 16px; color: #6b5a40; }
+</style>
