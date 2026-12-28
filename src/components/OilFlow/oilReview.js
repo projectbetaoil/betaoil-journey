@@ -1,0 +1,19 @@
+// One continuous pass, with a short ease at both ends.
+export function reviewFrame(progress, aspect=1.78) {
+    const t = Math.max(0, Math.min(1, progress));
+    const eased = t * t * (3 - 2 * t);
+    const base=-.07+1.99*(.45*t+.55*eased);
+    const offset=base-1.095;
+    const x=base-.73*offset*Math.exp(-((offset/.35)**2));
+    // Compress the time spent inside each constriction, continuously in
+    // either scroll direction. Match the camera used by both renderers.
+    const scale=.5+2/(40*Math.tan(Math.PI/12)*aspect);
+    const wide=aspect>1.4;
+    const speed=(site,width)=>{
+        const d=x-(.5+site*scale);
+        return d*Math.exp(-((d/width)**2));
+    };
+    // betaoil-journey: ไม่มีคราบตีบช่องเลือด จึงไม่ต้องเร่ง/ชะลอตรงจุดตีบ
+    void speed;
+    return { clear:x };
+}

@@ -1,14 +1,14 @@
 ---
-// journey หน้าแรก (เจ้าของงานส่ง 27 ธ.ค. 2569): 1) วันละ 1 เม็ด แล้วเม็ดไหลลงหลอดอาหาร 2) เส้นเลือด น้ำมันเบต้าออยล์ไหลเข้ามา 3) ส่วนร่างกาย
+// journey หน้าแรก (เจ้าของงานส่ง 27 ธ.ค. 2569): 1) วันละ 1 เม็ด แล้วเม็ดไหลลงหลอดอาหาร 2) เส้นเลือด น้ำมันเบต้าออยล์ไหลเข้ามา (OilFlow จากเจ้าของงาน 28 ธ.ค. ตัดส่วนคราบที่ผนังออก) 3) ส่วนร่างกาย
 import Journey from '@/layouts/Journey.astro';
 import SwallowScene from '@/components/home/SwallowScene.astro';
-import BloodFlow from '@/components/home/BloodFlow.astro';
+import OilFlow from '@/components/OilFlow/OilFlow.astro';
 import BodyMap from '@/components/home/BodyMap.astro';
 ---
 <Journey title="BetaOil journey · ทดลอง">
   <div class="intro"><b>BetaOil journey</b><span>เลื่อนลงเพื่อดูฉาก · เว็บทดลอง</span></div>
   <SwallowScene />
-  <BloodFlow />
+  <OilFlow title="น้ำมันจากเบต้าออยล์ ไหลมากับเลือด" eyebrow="BETA OIL" scrollHeight={300} />
   <BodyMap />
   <div class="outro">จบ journey</div>
 </Journey>
