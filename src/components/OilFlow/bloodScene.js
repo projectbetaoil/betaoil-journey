@@ -732,7 +732,7 @@ export function createBloodScene(canvas, opt) {
                 site.viewScale = span() / VW;
             }
         }
-        pq = review ? 0 : still ? grow ? 1 : 0 : stepPlaque(pq, grow, dt);
+        pq = review ? 1 : still ? grow ? 1 : 0 : stepPlaque(pq, grow, dt);
         pqE = ease(pq);
         share += (shareT - share) * (still ? 1 : Math.min(1, dt * 0.7));
         placePlaque();

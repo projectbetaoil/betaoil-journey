@@ -47,17 +47,16 @@ export const plaqueSites = (wide)=>[
             w: wide ? 0.28 : 0.3
         }
     ];
+// betaoil-journey (28 ธ.ค. 2569): คราบที่ผนังหนาเท่าเดิมตลอดฉาก ไม่บางลงหลังน้ำมันไหลผ่าน (ไม่มีหลักฐานว่าสินค้าลดคราบ · อย.)
+export const KEEP_WALL = true;
 export function remaining(x, site) {
-    if (site.front === undefined) return 1;
+    if (KEEP_WALL || site.front === undefined) return 1;
     const distance = site.front - (0.5 + x * (site.viewScale ?? 0.5));
     return 1 - 0.78 * ease(Math.min(1, Math.max(0, (distance - 0.39) / 0.34)));
 }
 const bump = (x, s)=>Math.exp(-(((x - s.x) / s.w) ** 2));
-// betaoil-journey (28 ธ.ค. 2569): ไม่มีคราบที่ผนังเลย เจ้าของงานเลือกเอาคราบออกทั้งหมด และไม่แสดงคราบยุบหลังน้ำมันไหลผ่าน (อย.)
-// ช่องเลือดจึงกว้างเท่ากันตลอด น้ำมันไหลเต็มช่อง
-export const NO_WALL = true;
 export function bulge(x, side, pq, sites) {
-    if (NO_WALL || pq <= 0) return 0;
+    if (pq <= 0) return 0;
     const s = sites.find((q)=>q.side === side);
     if (!s) return 0;
     const ph = side > 0 ? 0 : 2.1;

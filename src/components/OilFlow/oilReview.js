@@ -13,7 +13,5 @@ export function reviewFrame(progress, aspect=1.78) {
         const d=x-(.5+site*scale);
         return d*Math.exp(-((d/width)**2));
     };
-    // betaoil-journey: ไม่มีคราบตีบช่องเลือด จึงไม่ต้องเร่ง/ชะลอตรงจุดตีบ
-    void speed;
-    return { clear:x };
+    return { clear:x+.48*speed(wide ? -.12 : -.4,.092)+.77*speed(wide ? .32 : .18,.107) };
 }
